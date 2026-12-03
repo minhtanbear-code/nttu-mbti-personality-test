@@ -361,6 +361,10 @@ function serveStaticFile(req, res, parsedUrl) {
 async function requestHandler(req, res) {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    const rewrittenSubpath = parsedUrl.searchParams.get('__api_path');
+    if (rewrittenSubpath !== null) {
+      parsedUrl.pathname = '/api/' + rewrittenSubpath.replace(/^\/+/, '');
+    }
     if (parsedUrl.pathname.startsWith('/api/')) {
       await handleApi(req, res, parsedUrl);
       return;
