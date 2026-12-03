@@ -1873,6 +1873,10 @@ body {
 }
 
 @media (max-width: 640px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
   .container {
     padding: 0 14px;
   }
@@ -1915,13 +1919,30 @@ body {
     gap: 14px;
   }
   .quiz-topbar-inner {
-    height: 58px;
-    gap: 10px;
+    height: auto;
+    min-height: 56px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quiz-logo-static,
+  .quiz-logo-btn {
+    flex-shrink: 0;
   }
   .quiz-page-title {
+    flex: 1 1 0;
+    min-width: 0;
     font-size: 0.84rem;
     text-align: right;
     line-height: 1.3;
+  }
+  .quiz-topbar-right {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .quiz-topbar-right:has(.hidden) {
+    display: none;
   }
   .quiz-session-tag {
     display: none;
