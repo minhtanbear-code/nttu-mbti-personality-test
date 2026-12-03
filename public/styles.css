@@ -1622,6 +1622,67 @@ body {
   .riasec-grid { grid-template-columns: 1fr; }
 }
 
+/* ==================== CALLOUT CỔNG HỌC BỔNG & TƯ VẤN NTTU ==================== */
+.nttu-counseling-callout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, #F4F8FD 0%, #FFFFFF 100%);
+  border: 1px solid var(--nttu-blue-border);
+  border-left: 5px solid var(--nttu-blue);
+  box-shadow: var(--shadow-xs);
+}
+
+.callout-text {
+  flex: 1;
+}
+
+.callout-kicker {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--nttu-red);
+  margin-bottom: 5px;
+}
+
+.callout-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--nttu-blue);
+}
+
+.callout-desc {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.callout-cta {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 13px 22px;
+  border-radius: 12px;
+}
+
+@media (max-width: 760px) {
+  .nttu-counseling-callout {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+    gap: 16px;
+  }
+  .callout-cta {
+    width: 100%;
+  }
+}
+
 /* ==================== MODALS & TOAST ==================== */
 .modal-backdrop {
   position: fixed;
