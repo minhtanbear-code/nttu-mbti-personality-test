@@ -216,6 +216,34 @@ body {
   font-weight: 600;
   letter-spacing: 0.01em;
   border: 1px solid var(--nttu-blue-border);
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.platform-pill-link:hover {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+}
+
+.hero-scholarship-sub {
+  margin-top: 14px;
+}
+
+.hero-scholarship-link {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--nttu-blue);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0, 82, 156, 0.35);
+  padding-bottom: 2px;
+  transition: all var(--transition-fast);
+}
+
+.hero-scholarship-link:hover {
+  color: var(--nttu-red);
+  border-bottom-color: var(--nttu-red);
 }
 
 .home-hero {
