@@ -106,6 +106,9 @@
     resultWork: document.getElementById('result-work'),
     resultCareerFields: document.getElementById('result-career-fields'),
     resultNttuMajors: document.getElementById('result-nttu-majors'),
+    resultHollandCode: document.getElementById('result-holland-code'),
+    resultRiasecChart: document.getElementById('result-riasec-chart'),
+    resultCareerRanking: document.getElementById('result-career-ranking'),
 
     btnDownloadPdf: document.getElementById('btn-download-pdf'),
     btnPdfLabel: document.getElementById('btn-pdf-label'),
@@ -754,6 +757,60 @@
       chip.textContent = m;
       dom.resultNttuMajors.appendChild(chip);
     });
+
+    // Hồ sơ 6 nhóm tố chất nghề nghiệp Holland (RIASEC) & Bảng xếp hạng 8 ngành kèm điểm số
+    const careerAnalysis = result.careerAnalysis;
+    if (careerAnalysis && dom.resultRiasecChart && dom.resultCareerRanking) {
+      if (dom.resultHollandCode) {
+        dom.resultHollandCode.textContent = `Mã Holland nổi trội: ${careerAnalysis.hollandTopCode}`;
+      }
+
+      dom.resultRiasecChart.innerHTML = '';
+      (careerAnalysis.riasecProfile || []).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'riasec-item';
+        card.innerHTML = `
+          <div class="riasec-item-top">
+            <span class="riasec-code-dot" style="background:${item.color}">${item.code}</span>
+            <span class="riasec-name">${item.short}</span>
+            <strong class="riasec-score">${item.score}/${item.maxScore} đ</strong>
+          </div>
+          <div class="riasec-track">
+            <div class="riasec-fill" style="width:${item.percent}%;background:${item.color}"></div>
+          </div>
+        `;
+        dom.resultRiasecChart.appendChild(card);
+      });
+
+      dom.resultCareerRanking.innerHTML = '';
+      (careerAnalysis.careerRanking || []).forEach((m) => {
+        const isTop3 = m.rank <= 3;
+        const row = document.createElement('div');
+        row.className = `ranking-card ${isTop3 ? 'is-top3' : ''} rank-${m.rank}`;
+        row.innerHTML = `
+          <div class="ranking-left">
+            <div class="rank-badge ${isTop3 ? 'top-badge' : ''}">#${m.rank}</div>
+            <div class="ranking-info">
+              <div class="ranking-title-row">
+                <h4 class="ranking-major-name">${m.name}</h4>
+                <span class="fit-pill tier-${m.fitTier}">${m.fitLabel}</span>
+              </div>
+              <p class="ranking-reason">${m.highlight}</p>
+            </div>
+          </div>
+          <div class="ranking-score-box">
+            <div class="score-number-row">
+              <strong class="score-big">${m.matchScore}</strong><span class="score-unit">/100 điểm</span>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill tier-${m.fitTier}" style="width:${m.matchScore}%"></div>
+            </div>
+            <span class="score-submeta">Holland: ${m.riasecMatchPct}% • MBTI: ${m.mbtiMatchPct}%</span>
+          </div>
+        `;
+        dom.resultCareerRanking.appendChild(row);
+      });
+    }
   }
 
   // ==================== XUẤT KẾT QUẢ PDF & CHIA SẺ ====================
