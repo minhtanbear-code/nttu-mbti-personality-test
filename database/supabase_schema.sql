@@ -99,6 +99,12 @@ CREATE POLICY "Allow public read active questions"
   ON public.questions FOR SELECT
   USING (is_active = true);
 
+-- Cấp quyền truy cập bảng & sequence cho service_role của Supabase API
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+GRANT SELECT ON public.questions TO anon, authenticated;
+
 -- 7. Khởi tạo Kho lưu trữ Media (Hình ảnh, Logo, Video, Âm thanh) trên Supabase Storage
 INSERT INTO storage.buckets (id, name, public)
 VALUES ('nttu-media', 'nttu-media', true)
