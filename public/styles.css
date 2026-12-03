@@ -904,13 +904,15 @@ body {
 
 .form-grid-2 {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  width: 100%;
 }
 
 .form-field label {
@@ -926,8 +928,11 @@ body {
 
 .form-field input,
 .form-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   font-family: inherit;
-  font-size: 0.94rem;
+  font-size: 16px; /* Ngăn iOS/Android tự động zoom hoặc tràn khung khi focus */
   color: var(--text-main);
   background: #FFFFFF;
   border: 1.5px solid var(--border-medium);
@@ -1869,13 +1874,18 @@ body {
 
 @media (max-width: 640px) {
   .container {
-    padding: 0 16px;
+    padding: 0 14px;
   }
   .nttu-logo-main {
-    height: 44px;
+    height: 40px;
+  }
+  .nttu-logo-compact {
+    height: 30px;
   }
   .platform-pill {
-    display: none;
+    font-size: 0.72rem;
+    padding: 5px 10px;
+    white-space: nowrap;
   }
   .hero-facts {
     flex-direction: column;
@@ -1895,13 +1905,23 @@ body {
   }
   .question-card,
   .info-card {
-    padding: 24px 20px;
+    padding: 22px 16px;
+  }
+  .form-section-block {
+    padding: 16px 14px;
   }
   .form-grid-2 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .quiz-topbar-inner {
+    height: 58px;
+    gap: 10px;
   }
   .quiz-page-title {
-    font-size: 0.92rem;
+    font-size: 0.84rem;
+    text-align: right;
+    line-height: 1.3;
   }
   .quiz-session-tag {
     display: none;
