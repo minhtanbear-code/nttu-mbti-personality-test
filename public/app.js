@@ -874,7 +874,7 @@
     if (navigator.share) {
       navigator
         .share({
-          title: `Kết quả MBTI NTTU: ${result.mbtiCode} – ${profile.name}`,
+          title: `Kết quả John Holland NTTU: ${code} – ${profile.name}`,
           text: summary,
           url
         })
