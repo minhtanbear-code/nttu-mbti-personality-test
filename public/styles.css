@@ -408,6 +408,10 @@ body {
   border-top: 1px solid var(--border-light);
 }
 
+.dimensions-preview.holland-preview-grid {
+  grid-template-columns: repeat(6, 1fr);
+}
+
 .dim-pill {
   display: flex;
   flex-direction: column;
@@ -1823,7 +1827,8 @@ body {
   .hero-card {
     padding: 36px 24px 32px;
   }
-  .dimensions-preview {
+  .dimensions-preview,
+  .dimensions-preview.holland-preview-grid {
     grid-template-columns: repeat(2, 1fr);
   }
   .result-hero-card,

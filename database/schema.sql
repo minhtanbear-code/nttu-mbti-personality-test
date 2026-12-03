@@ -47,7 +47,7 @@ CREATE TABLE IF NOT EXISTS test_sessions (
     participant_id INTEGER DEFAULT NULL,
     status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
     current_question_index INTEGER NOT NULL DEFAULT 0,
-    total_questions INTEGER NOT NULL DEFAULT 60,
+    total_questions INTEGER NOT NULL DEFAULT 54,
     user_agent TEXT DEFAULT NULL,
     started_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
     completed_at TEXT DEFAULT NULL,

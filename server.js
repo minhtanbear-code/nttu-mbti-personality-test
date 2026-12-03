@@ -9,6 +9,7 @@ const dataStore = require('./src/data-store');
 const { calculateMBTI } = require('./src/mbti-engine');
 const { evaluateCareerMatch } = require('./src/career-matcher');
 const { MBTI_PROFILES } = require('./src/data/mbti-profiles');
+const { HOLLAND_PROFILES } = require('./src/data/holland-profiles');
 const { NTTU_MAJORS, NTTU_FACULTIES, ACADEMIC_YEARS, BIRTH_YEARS } = require('./src/data/nttu-faculties');
 const { EXCEL_FILE_PATH, generateExcelBuffer, syncLocalExcelFile } = require('./src/excel-exporter');
 
@@ -97,6 +98,23 @@ function formatCompletedPayload(record) {
     breakdown = {};
   }
 
+  const careerAnalysis = evaluateCareerMatch(
+    {
+      E: record.result.e_percentage,
+      I: record.result.i_percentage,
+      S: record.result.s_percentage,
+      N: record.result.n_percentage,
+      T: record.result.t_percentage,
+      F: record.result.f_percentage,
+      J: record.result.j_percentage,
+      P: record.result.p_percentage
+    },
+    breakdown
+  );
+
+  const primaryHollandCode = (careerAnalysis.hollandTopCode || 'E').charAt(0);
+  const hollandProfile = HOLLAND_PROFILES[primaryHollandCode] || HOLLAND_PROFILES.E;
+
   return {
     session: {
       sessionCode: record.session.session_code,
@@ -120,6 +138,8 @@ function formatCompletedPayload(record) {
     result: {
       mbtiCode: record.result.mbti_code,
       personalityName: record.result.personality_name,
+      hollandCode: careerAnalysis.hollandTopCode,
+      primaryGroup: hollandProfile,
       percentages: {
         E: record.result.e_percentage,
         I: record.result.i_percentage,
@@ -131,22 +151,11 @@ function formatCompletedPayload(record) {
         P: record.result.p_percentage
       },
       breakdown,
-      careerAnalysis: evaluateCareerMatch(
-        {
-          E: record.result.e_percentage,
-          I: record.result.i_percentage,
-          S: record.result.s_percentage,
-          N: record.result.n_percentage,
-          T: record.result.t_percentage,
-          F: record.result.f_percentage,
-          J: record.result.j_percentage,
-          P: record.result.p_percentage
-        },
-        breakdown
-      ),
+      careerAnalysis,
       createdAt: record.result.created_at
     },
-    profile
+    profile: hollandProfile,
+    mbtiProfile: profile
   };
 }
 

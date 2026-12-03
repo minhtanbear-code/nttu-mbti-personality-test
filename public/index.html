@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trắc nghiệm Tính cách MBTI – Trường Đại học Nguyễn Tất Thành (NTTU)</title>
-  <meta name="description" content="Khám phá cách bạn suy nghĩ, cảm nhận, giao tiếp và đưa ra quyết định thông qua bài trắc nghiệm MBTI dành cho sinh viên Trường Đại học Nguyễn Tất Thành (NTTU)." />
+  <title>Trắc nghiệm Tính cách – Nghề nghiệp John Holland | Trường Đại học Nguyễn Tất Thành (NTTU)</title>
+  <meta name="description" content="Khám phá nhóm tính cách nghề nghiệp và định hướng ngành học phù hợp thông qua bài trắc nghiệm John Holland (RIASEC) dành cho học sinh THPT – Trường Đại học Nguyễn Tất Thành (NTTU)." />
   <link rel="icon" type="image/png" href="/assets/nttu-logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,15 +30,15 @@
 
           <div class="hero-eyebrow">
             <span class="eyebrow-dot"></span>
-            <span>TRẮC NGHIỆM ĐỊNH HƯỚNG BẢN THÂN DÀNH CHO SINH VIÊN NTTU</span>
+            <span>TRẮC NGHIỆM TÍNH CÁCH – NGHỀ NGHIỆP JOHN HOLLAND (NTTU)</span>
           </div>
 
           <h1 id="home-title" class="hero-title">
-            KHÁM PHÁ TÍNH CÁCH – HIỂU RÕ BẢN THÂN
+            KHÁM PHÁ TÍNH CÁCH – ĐỊNH HƯỚNG NGHỀ NGHIỆP
           </h1>
 
           <p class="hero-description">
-            Khám phá cách bạn suy nghĩ, cảm nhận, giao tiếp và đưa ra quyết định thông qua bài trắc nghiệm MBTI.
+            Khám phá 6 nhóm tố chất nghề nghiệp nổi trội và tìm ra ngành học phù hợp nhất với bản thân thông qua bài trắc nghiệm John Holland (RIASEC).
           </p>
 
           <!-- Thông tin ngắn (Không có thời gian thực hiện theo đúng quy chuẩn) -->
@@ -52,7 +52,7 @@
               </div>
               <div class="fact-text">
                 <span class="fact-label">Số lượng câu hỏi</span>
-                <strong class="fact-value" id="home-question-count">60 câu hỏi</strong>
+                <strong class="fact-value" id="home-question-count">54 câu hỏi</strong>
               </div>
             </div>
 
@@ -66,7 +66,7 @@
               </div>
               <div class="fact-text">
                 <span class="fact-label">Kết quả</span>
-                <strong class="fact-value">1 trong 16 nhóm tính cách</strong>
+                <strong class="fact-value">6 nhóm John Holland (RIASEC)</strong>
               </div>
             </div>
           </div>
@@ -91,11 +91,13 @@
             </div>
           </div>
 
-          <div class="dimensions-preview" aria-label="4 cặp xu hướng đánh giá">
-            <div class="dim-pill"><strong>E / I</strong><span>Xu hướng năng lượng</span></div>
-            <div class="dim-pill"><strong>S / N</strong><span>Tiếp nhận thông tin</span></div>
-            <div class="dim-pill"><strong>T / F</strong><span>Ra quyết định</span></div>
-            <div class="dim-pill"><strong>J / P</strong><span>Phong cách hành động</span></div>
+          <div class="dimensions-preview holland-preview-grid" aria-label="6 nhóm John Holland (RIASEC)">
+            <div class="dim-pill"><strong>R</strong><span>Kỹ thuật – Thực tế</span></div>
+            <div class="dim-pill"><strong>I</strong><span>Nghiên cứu – Phân tích</span></div>
+            <div class="dim-pill"><strong>A</strong><span>Nghệ thuật – Sáng tạo</span></div>
+            <div class="dim-pill"><strong>S</strong><span>Xã hội – Kết nối</span></div>
+            <div class="dim-pill"><strong>E</strong><span>Quản lý – Kinh doanh</span></div>
+            <div class="dim-pill"><strong>C</strong><span>Nghiệp vụ – Quy trình</span></div>
           </div>
         </div>
       </main>
@@ -121,8 +123,8 @@
           <h2 id="quiz-heading" class="quiz-page-title">Khám phá tính cách của bạn</h2>
 
           <div class="quiz-topbar-right">
-            <button type="button" id="btn-quick-fill-quiz" class="btn-quick-test admin-only-item hidden" title="Tự động điền ngẫu nhiên 60 câu để kiểm thử nhanh">
-              ⚡ Điền nhanh 60 câu (Test)
+            <button type="button" id="btn-quick-fill-quiz" class="btn-quick-test admin-only-item hidden" title="Tự động điền ngẫu nhiên 54 câu để kiểm thử nhanh">
+              ⚡ Điền nhanh 54 câu (Test)
             </button>
             <div class="quiz-session-tag" id="quiz-session-code-badge" title="Mã phiên làm bài riêng">
               Phiên: --
@@ -135,7 +137,7 @@
         <!-- Thanh tiến trình hoàn thành -->
         <div class="quiz-progress-panel" aria-live="polite">
           <div class="quiz-progress-meta">
-            <span class="question-counter" id="quiz-question-counter">Câu 1 / 60</span>
+            <span class="question-counter" id="quiz-question-counter">Câu 1 / 54</span>
             <span class="progress-percent" id="quiz-progress-percent">0% hoàn thành</span>
           </div>
           <div class="progress-track" role="progressbar" id="quiz-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -155,35 +157,35 @@
               Đang tải câu hỏi...
             </p>
 
-            <!-- Thang đánh giá 5 mức -->
-            <div id="likert-options" class="likert-list" role="radiogroup" aria-label="Thang đánh giá 5 mức">
+            <!-- Thang đánh giá 5 mức (Quy ước 0đ -> 4đ của Trắc nghiệm John Holland) -->
+            <div id="likert-options" class="likert-list" role="radiogroup" aria-label="Thang đánh giá 5 mức độ phù hợp">
               <button type="button" class="likert-option" data-value="1" role="radio" aria-checked="false">
-                <span class="likert-num">1</span>
-                <span class="likert-label">Hoàn toàn không đồng ý</span>
+                <span class="likert-num">0đ</span>
+                <span class="likert-label">Chưa bao giờ đúng với bạn</span>
                 <span class="likert-check" aria-hidden="true"></span>
               </button>
 
               <button type="button" class="likert-option" data-value="2" role="radio" aria-checked="false">
-                <span class="likert-num">2</span>
-                <span class="likert-label">Không đồng ý</span>
+                <span class="likert-num">1đ</span>
+                <span class="likert-label">Chỉ đúng trong một vài trường hợp</span>
                 <span class="likert-check" aria-hidden="true"></span>
               </button>
 
               <button type="button" class="likert-option" data-value="3" role="radio" aria-checked="false">
-                <span class="likert-num">3</span>
-                <span class="likert-label">Trung lập</span>
+                <span class="likert-num">2đ</span>
+                <span class="likert-label">Chỉ một nửa là đúng với bạn</span>
                 <span class="likert-check" aria-hidden="true"></span>
               </button>
 
               <button type="button" class="likert-option" data-value="4" role="radio" aria-checked="false">
-                <span class="likert-num">4</span>
-                <span class="likert-label">Đồng ý</span>
+                <span class="likert-num">3đ</span>
+                <span class="likert-label">Gần như đúng trong hầu hết trường hợp</span>
                 <span class="likert-check" aria-hidden="true"></span>
               </button>
 
               <button type="button" class="likert-option" data-value="5" role="radio" aria-checked="false">
-                <span class="likert-num">5</span>
-                <span class="likert-label">Hoàn toàn đồng ý</span>
+                <span class="likert-num">4đ</span>
+                <span class="likert-label">Hoàn toàn đúng với bạn</span>
                 <span class="likert-check" aria-hidden="true"></span>
               </button>
             </div>

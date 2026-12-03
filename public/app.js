@@ -663,19 +663,20 @@
 
     const { session, participant, result, profile } = data;
     const fullName = participant && participant.fullName ? participant.fullName : 'Bạn';
+    const hollandCode = result.hollandCode || (result.careerAnalysis && result.careerAnalysis.hollandTopCode) || profile.code;
 
     dom.resultSessionBadge.textContent = `Phiên: ${session.sessionCode}`;
     dom.reportMetaLine.textContent = `Mã phiên: ${session.sessionCode} • Ngày thực hiện: ${session.completedAt || ''}`;
 
-    dom.resultGroupPill.textContent = profile.group;
+    dom.resultGroupPill.textContent = `Trắc nghiệm John Holland (${profile.table || 'RIASEC'})`;
     dom.resultGreeting.textContent = `Xin chào ${fullName}!`;
-    dom.resultCodeInline.textContent = result.mbtiCode;
+    dom.resultCodeInline.textContent = hollandCode;
     dom.resultNameInline.textContent = profile.name;
     dom.resultTagline.textContent = profile.tagline;
 
-    dom.resultCodeBig.textContent = result.mbtiCode;
+    dom.resultCodeBig.textContent = hollandCode;
     dom.resultNameBig.textContent = profile.name;
-    dom.resultIllustration.innerHTML = buildPersonalitySvg(result.mbtiCode, profile.iconSymbol, profile.accent);
+    dom.resultIllustration.innerHTML = buildPersonalitySvg(hollandCode, profile.iconSymbol, profile.accent);
 
     // Thẻ thông tin người tham gia
     dom.resultParticipantTags.innerHTML = '';
@@ -741,9 +742,10 @@
     dom.resultLearning.textContent = profile.learningStyle;
     dom.resultWork.textContent = profile.workStyle;
 
-    // Ngành nghề & lĩnh vực tại NTTU
+    // Ngành nghề & lĩnh vực tại NTTU (Theo chuẩn John Holland & Top ngành điểm cao nhất)
     dom.resultCareerFields.innerHTML = '';
-    (profile.careers.fields || []).forEach((f) => {
+    const fieldList = (profile.fields || (profile.careers && profile.careers.fields) || []);
+    fieldList.forEach((f) => {
       const chip = document.createElement('span');
       chip.className = 'career-chip';
       chip.textContent = f;
@@ -751,7 +753,10 @@
     });
 
     dom.resultNttuMajors.innerHTML = '';
-    (profile.careers.nttuMajors || []).forEach((m) => {
+    const topMajors = (result.careerAnalysis && result.careerAnalysis.careerRanking)
+      ? result.careerAnalysis.careerRanking.slice(0, 4).map((m) => `${m.name} (${m.matchScore}/100 đ)`)
+      : (profile.careers && profile.careers.nttuMajors) || [];
+    topMajors.forEach((m) => {
       const chip = document.createElement('span');
       chip.className = 'career-chip';
       chip.textContent = m;
@@ -816,8 +821,8 @@
   // ==================== XUẤT KẾT QUẢ PDF & CHIA SẺ ====================
   async function handleDownloadPdf() {
     if (!state.completedData) return;
-    const code = state.completedData.result.mbtiCode;
-    const rawName = (state.completedData.participant?.fullName || 'Sinh-vien-NTTU')
+    const code = state.completedData.result.hollandCode || state.completedData.result.mbtiCode;
+    const rawName = (state.completedData.participant?.fullName || 'Hoc-sinh-NTTU')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/đ/g, 'd')
@@ -825,7 +830,7 @@
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-    const filename = `Ket-qua-MBTI-NTTU-${code}-${rawName}.pdf`;
+    const filename = `Ket-qua-John-Holland-NTTU-${code}-${rawName}.pdf`;
 
     if (typeof window.html2pdf === 'function') {
       dom.btnDownloadPdf.disabled = true;
@@ -859,9 +864,10 @@
     if (!state.completedData) return;
     const { participant, result, profile, session } = state.completedData;
     const url = `${window.location.origin}/?session=${encodeURIComponent(session.sessionCode)}`;
-    const summary = `${participant?.fullName || 'Mình'} vừa hoàn thành Trắc nghiệm Tính cách MBTI tại Đại học Nguyễn Tất Thành (NTTU) — Kết quả: ${result.mbtiCode} (${profile.name})! Xem tại: ${url}`;
+    const code = result.hollandCode || result.mbtiCode;
+    const summary = `${participant?.fullName || 'Mình'} vừa hoàn thành Trắc nghiệm Tính cách – Nghề nghiệp John Holland (NTTU) — Kết quả: ${code} (${profile.name})! Xem tại: ${url}`;
 
-    dom.shareSummaryPreview.textContent = `${result.mbtiCode} – ${profile.name}: "${profile.tagline}"`;
+    dom.shareSummaryPreview.textContent = `${code} – ${profile.name}: "${profile.tagline}"`;
     dom.shareUrlInput.value = url;
     dom.shareModal.dataset.summary = summary;
 
