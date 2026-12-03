@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS public.test_sessions (
     participant_id BIGINT DEFAULT NULL REFERENCES public.participants(id) ON DELETE SET NULL,
     status TEXT NOT NULL DEFAULT 'in_progress' CHECK (status IN ('in_progress', 'completed')),
     current_question_index INTEGER NOT NULL DEFAULT 0,
-    total_questions INTEGER NOT NULL DEFAULT 60,
+    total_questions INTEGER NOT NULL DEFAULT 54,
     user_agent TEXT DEFAULT NULL,
     started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     completed_at TIMESTAMPTZ DEFAULT NULL,

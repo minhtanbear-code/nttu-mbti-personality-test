@@ -106,6 +106,9 @@
     resultWork: document.getElementById('result-work'),
     resultCareerFields: document.getElementById('result-career-fields'),
     resultNttuMajors: document.getElementById('result-nttu-majors'),
+    resultHollandCode: document.getElementById('result-holland-code'),
+    resultRiasecChart: document.getElementById('result-riasec-chart'),
+    resultCareerRanking: document.getElementById('result-career-ranking'),
 
     btnDownloadPdf: document.getElementById('btn-download-pdf'),
     btnPdfLabel: document.getElementById('btn-pdf-label'),
@@ -660,19 +663,20 @@
 
     const { session, participant, result, profile } = data;
     const fullName = participant && participant.fullName ? participant.fullName : 'Bạn';
+    const hollandCode = result.hollandCode || (result.careerAnalysis && result.careerAnalysis.hollandTopCode) || profile.code;
 
     dom.resultSessionBadge.textContent = `Phiên: ${session.sessionCode}`;
     dom.reportMetaLine.textContent = `Mã phiên: ${session.sessionCode} • Ngày thực hiện: ${session.completedAt || ''}`;
 
-    dom.resultGroupPill.textContent = profile.group;
+    dom.resultGroupPill.textContent = `Trắc nghiệm John Holland (${profile.table || 'RIASEC'})`;
     dom.resultGreeting.textContent = `Xin chào ${fullName}!`;
-    dom.resultCodeInline.textContent = result.mbtiCode;
+    dom.resultCodeInline.textContent = hollandCode;
     dom.resultNameInline.textContent = profile.name;
     dom.resultTagline.textContent = profile.tagline;
 
-    dom.resultCodeBig.textContent = result.mbtiCode;
+    dom.resultCodeBig.textContent = hollandCode;
     dom.resultNameBig.textContent = profile.name;
-    dom.resultIllustration.innerHTML = buildPersonalitySvg(result.mbtiCode, profile.iconSymbol, profile.accent);
+    dom.resultIllustration.innerHTML = buildPersonalitySvg(hollandCode, profile.iconSymbol, profile.accent);
 
     // Thẻ thông tin người tham gia
     dom.resultParticipantTags.innerHTML = '';
@@ -738,9 +742,10 @@
     dom.resultLearning.textContent = profile.learningStyle;
     dom.resultWork.textContent = profile.workStyle;
 
-    // Ngành nghề & lĩnh vực tại NTTU
+    // Ngành nghề & lĩnh vực tại NTTU (Theo chuẩn John Holland & Top ngành điểm cao nhất)
     dom.resultCareerFields.innerHTML = '';
-    (profile.careers.fields || []).forEach((f) => {
+    const fieldList = (profile.fields || (profile.careers && profile.careers.fields) || []);
+    fieldList.forEach((f) => {
       const chip = document.createElement('span');
       chip.className = 'career-chip';
       chip.textContent = f;
@@ -748,19 +753,76 @@
     });
 
     dom.resultNttuMajors.innerHTML = '';
-    (profile.careers.nttuMajors || []).forEach((m) => {
+    const topMajors = (result.careerAnalysis && result.careerAnalysis.careerRanking)
+      ? result.careerAnalysis.careerRanking.slice(0, 4).map((m) => `${m.name} (${m.matchScore}/100 đ)`)
+      : (profile.careers && profile.careers.nttuMajors) || [];
+    topMajors.forEach((m) => {
       const chip = document.createElement('span');
       chip.className = 'career-chip';
       chip.textContent = m;
       dom.resultNttuMajors.appendChild(chip);
     });
+
+    // Hồ sơ 6 nhóm tố chất nghề nghiệp Holland (RIASEC) & Bảng xếp hạng 8 ngành kèm điểm số
+    const careerAnalysis = result.careerAnalysis;
+    if (careerAnalysis && dom.resultRiasecChart && dom.resultCareerRanking) {
+      if (dom.resultHollandCode) {
+        dom.resultHollandCode.textContent = `Mã Holland nổi trội: ${careerAnalysis.hollandTopCode}`;
+      }
+
+      dom.resultRiasecChart.innerHTML = '';
+      (careerAnalysis.riasecProfile || []).forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'riasec-item';
+        card.innerHTML = `
+          <div class="riasec-item-top">
+            <span class="riasec-code-dot" style="background:${item.color}">${item.code}</span>
+            <span class="riasec-name">${item.short}</span>
+            <strong class="riasec-score">${item.score}/${item.maxScore} đ</strong>
+          </div>
+          <div class="riasec-track">
+            <div class="riasec-fill" style="width:${item.percent}%;background:${item.color}"></div>
+          </div>
+        `;
+        dom.resultRiasecChart.appendChild(card);
+      });
+
+      dom.resultCareerRanking.innerHTML = '';
+      (careerAnalysis.careerRanking || []).forEach((m) => {
+        const isTop3 = m.rank <= 3;
+        const row = document.createElement('div');
+        row.className = `ranking-card ${isTop3 ? 'is-top3' : ''} rank-${m.rank}`;
+        row.innerHTML = `
+          <div class="ranking-left">
+            <div class="rank-badge ${isTop3 ? 'top-badge' : ''}">#${m.rank}</div>
+            <div class="ranking-info">
+              <div class="ranking-title-row">
+                <h4 class="ranking-major-name">${m.name}</h4>
+                <span class="fit-pill tier-${m.fitTier}">${m.fitLabel}</span>
+              </div>
+              <p class="ranking-reason">${m.highlight}</p>
+            </div>
+          </div>
+          <div class="ranking-score-box">
+            <div class="score-number-row">
+              <strong class="score-big">${m.matchScore}</strong><span class="score-unit">/100 điểm</span>
+            </div>
+            <div class="score-bar-track">
+              <div class="score-bar-fill tier-${m.fitTier}" style="width:${m.matchScore}%"></div>
+            </div>
+            <span class="score-submeta">Holland: ${m.riasecMatchPct}% • MBTI: ${m.mbtiMatchPct}%</span>
+          </div>
+        `;
+        dom.resultCareerRanking.appendChild(row);
+      });
+    }
   }
 
   // ==================== XUẤT KẾT QUẢ PDF & CHIA SẺ ====================
   async function handleDownloadPdf() {
     if (!state.completedData) return;
-    const code = state.completedData.result.mbtiCode;
-    const rawName = (state.completedData.participant?.fullName || 'Sinh-vien-NTTU')
+    const code = state.completedData.result.hollandCode || state.completedData.result.mbtiCode;
+    const rawName = (state.completedData.participant?.fullName || 'Hoc-sinh-NTTU')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/đ/g, 'd')
@@ -768,7 +830,7 @@
       .replace(/[^a-zA-Z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
 
-    const filename = `Ket-qua-MBTI-NTTU-${code}-${rawName}.pdf`;
+    const filename = `Ket-qua-John-Holland-NTTU-${code}-${rawName}.pdf`;
 
     if (typeof window.html2pdf === 'function') {
       dom.btnDownloadPdf.disabled = true;
@@ -802,9 +864,10 @@
     if (!state.completedData) return;
     const { participant, result, profile, session } = state.completedData;
     const url = `${window.location.origin}/?session=${encodeURIComponent(session.sessionCode)}`;
-    const summary = `${participant?.fullName || 'Mình'} vừa hoàn thành Trắc nghiệm Tính cách MBTI tại Đại học Nguyễn Tất Thành (NTTU) — Kết quả: ${result.mbtiCode} (${profile.name})! Xem tại: ${url}`;
+    const code = result.hollandCode || result.mbtiCode;
+    const summary = `${participant?.fullName || 'Mình'} vừa hoàn thành Trắc nghiệm Tính cách – Nghề nghiệp John Holland (NTTU) — Kết quả: ${code} (${profile.name})! Xem tại: ${url}`;
 
-    dom.shareSummaryPreview.textContent = `${result.mbtiCode} – ${profile.name}: "${profile.tagline}"`;
+    dom.shareSummaryPreview.textContent = `${code} – ${profile.name}: "${profile.tagline}"`;
     dom.shareUrlInput.value = url;
     dom.shareModal.dataset.summary = summary;
 

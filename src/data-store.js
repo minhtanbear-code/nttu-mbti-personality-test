@@ -19,6 +19,7 @@ if (fs.existsSync(envPath)) {
 const supabaseStore = require('./supabase-store');
 
 function isCloudMode() {
+  if (process.env.FORCE_LOCAL_SQLITE === '1') return false;
   return supabaseStore.isSupabaseConfigured();
 }
 
