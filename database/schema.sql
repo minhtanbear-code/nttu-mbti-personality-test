@@ -6,21 +6,25 @@
 
 PRAGMA foreign_keys = ON;
 
--- 1. Bảng Participant: Thông tin người tham gia (chỉ lưu sau khi hoàn thành câu hỏi)
+-- 1. Bảng Participant: Thông tin học sinh tham gia (chỉ lưu sau khi hoàn thành câu hỏi)
 CREATE TABLE IF NOT EXISTS participants (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     full_name TEXT NOT NULL,
+    school TEXT DEFAULT NULL,
     email TEXT NOT NULL,
+    phone TEXT DEFAULT NULL,
+    birth_year INTEGER DEFAULT NULL,
+    major TEXT DEFAULT NULL,
     student_code TEXT DEFAULT NULL,
     faculty TEXT DEFAULT NULL,
-    major TEXT DEFAULT NULL,
     academic_year TEXT DEFAULT NULL,
     privacy_consent INTEGER NOT NULL DEFAULT 1 CHECK (privacy_consent IN (0, 1)),
+    guardian_consent INTEGER NOT NULL DEFAULT 0 CHECK (guardian_consent IN (0, 1)),
     created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
 CREATE INDEX IF NOT EXISTS idx_participants_email ON participants(email);
-CREATE INDEX IF NOT EXISTS idx_participants_student_code ON participants(student_code);
+CREATE INDEX IF NOT EXISTS idx_participants_phone ON participants(phone);
 
 -- 2. Bảng Questions: Danh sách 54 câu hỏi nguyên bản từ tài liệu PDF (Bảng A -> Bảng F)
 CREATE TABLE IF NOT EXISTS questions (

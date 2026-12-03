@@ -8,7 +8,7 @@ const { URL } = require('node:url');
 const dataStore = require('./src/data-store');
 const { calculateMBTI } = require('./src/mbti-engine');
 const { MBTI_PROFILES } = require('./src/data/mbti-profiles');
-const { NTTU_MAJORS, NTTU_FACULTIES, ACADEMIC_YEARS } = require('./src/data/nttu-faculties');
+const { NTTU_MAJORS, NTTU_FACULTIES, ACADEMIC_YEARS, BIRTH_YEARS } = require('./src/data/nttu-faculties');
 const { EXCEL_FILE_PATH, generateExcelBuffer, syncLocalExcelFile } = require('./src/excel-exporter');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -75,6 +75,14 @@ function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
 }
 
+function normalizePhone(phone) {
+  return String(phone || '').replace(/[\s.-]/g, '');
+}
+
+function isValidVietnamPhone(phone) {
+  return /^(0|\+84)(3|5|7|8|9)\d{8}$/.test(normalizePhone(phone));
+}
+
 function formatCompletedPayload(record) {
   if (!record || !record.result) return null;
   const profile = MBTI_PROFILES[record.result.mbti_code] || null;
@@ -100,11 +108,11 @@ function formatCompletedPayload(record) {
       ? {
           id: record.participant.id,
           fullName: record.participant.full_name,
+          school: record.participant.school,
           email: record.participant.email,
-          studentCode: record.participant.student_code,
-          faculty: record.participant.faculty,
+          phone: record.participant.phone,
+          birthYear: record.participant.birth_year,
           major: record.participant.major,
-          academicYear: record.participant.academic_year,
           createdAt: record.participant.created_at
         }
       : null,
@@ -150,6 +158,7 @@ async function handleApi(req, res, parsedUrl) {
       questionCount: publicQuestions.length,
       questions: publicQuestions,
       majors: NTTU_MAJORS,
+      birthYears: BIRTH_YEARS,
       faculties: NTTU_FACULTIES,
       academicYears: ACADEMIC_YEARS
     });
@@ -240,13 +249,32 @@ async function handleApi(req, res, parsedUrl) {
 
     const errors = {};
     if (!participant.fullName || String(participant.fullName).trim().length < 2) {
-      errors.fullName = 'Vui lòng nhập đầy đủ họ và tên của bạn (ít nhất 2 ký tự).';
+      errors.fullName = 'Vui lòng nhập đầy đủ họ và tên (ít nhất 2 ký tự).';
+    }
+    if (!participant.school || String(participant.school).trim().length < 3) {
+      errors.school = 'Vui lòng nhập tên trường THPT bạn đang học.';
     }
     if (!participant.email || !isValidEmail(participant.email)) {
-      errors.email = 'Vui lòng nhập địa chỉ email hợp lệ (ví dụ: sinhvien@nttu.edu.vn).';
+      errors.email = 'Vui lòng nhập địa chỉ email hợp lệ (ví dụ: nguyenvana@gmail.com).';
+    }
+    if (!participant.phone || !isValidVietnamPhone(participant.phone)) {
+      errors.phone = 'Vui lòng nhập số điện thoại hợp lệ (10 số, VD: 0912345678).';
+    } else {
+      participant.phone = normalizePhone(participant.phone);
+    }
+    const birthYearNum = Number(participant.birthYear);
+    const currentYear = new Date().getFullYear();
+    if (!Number.isInteger(birthYearNum) || birthYearNum < 1995 || birthYearNum > currentYear - 10) {
+      errors.birthYear = 'Vui lòng chọn năm sinh hợp lệ.';
+    }
+    if (!participant.major || !NTTU_MAJORS.includes(String(participant.major).trim())) {
+      errors.major = 'Vui lòng chọn ngành học mong muốn.';
     }
     if (!participant.privacyConsent) {
       errors.privacyConsent = 'Vui lòng đồng ý với chính sách bảo mật và xử lý dữ liệu để xem kết quả.';
+    }
+    if (Number.isInteger(birthYearNum) && currentYear - birthYearNum < 16 && !participant.guardianConsent) {
+      errors.guardianConsent = 'Bạn dưới 16 tuổi nên cần xác nhận cha/mẹ hoặc người giám hộ đã đồng ý.';
     }
 
     const questions = await dataStore.getAllActiveQuestions();

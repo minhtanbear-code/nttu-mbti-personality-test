@@ -245,74 +245,52 @@
             <div class="form-section-block">
               <div class="form-section-header">
                 <span class="section-dot required-dot"></span>
-                <h3>Thông tin bắt buộc</h3>
+                <h3>Thông tin của bạn <span class="optional-tag">(Các mục có dấu * là bắt buộc)</span></h3>
               </div>
 
               <div class="form-grid-2">
                 <div class="form-field">
                   <label for="input-fullname">Họ và tên <span class="req-star">*</span></label>
-                  <input
-                    type="text"
-                    id="input-fullname"
-                    name="fullName"
-                    autocomplete="name"
-                    placeholder="Nhập họ và tên (VD: Nguyễn Văn A)"
-                    required
-                  />
+                  <input type="text" id="input-fullname" name="fullName" autocomplete="name" maxlength="80"
+                    placeholder="VD: Nguyễn Văn A" required />
                   <span class="field-error" id="err-fullname" role="alert"></span>
                 </div>
 
                 <div class="form-field">
+                  <label for="input-school">Trường THPT đang học <span class="req-star">*</span></label>
+                  <input type="text" id="input-school" name="school" maxlength="120"
+                    placeholder="VD: THPT Nguyễn Thị Minh Khai – TP.HCM" required />
+                  <span class="field-error" id="err-school" role="alert"></span>
+                </div>
+
+                <div class="form-field">
                   <label for="input-email">Email <span class="req-star">*</span></label>
-                  <input
-                    type="email"
-                    id="input-email"
-                    name="email"
-                    autocomplete="email"
-                    placeholder="Nhập email (VD: nguyenvana@nttu.edu.vn)"
-                    required
-                  />
+                  <input type="email" id="input-email" name="email" autocomplete="email" maxlength="120"
+                    placeholder="VD: nguyenvana@gmail.com" required />
                   <span class="field-error" id="err-email" role="alert"></span>
                 </div>
-              </div>
-            </div>
 
-            <div class="form-section-block optional-block">
-              <div class="form-section-header">
-                <span class="section-dot"></span>
-                <h3>Thông tin bổ sung <span class="optional-tag">(Không bắt buộc)</span></h3>
-              </div>
-
-              <div class="form-grid-2">
                 <div class="form-field">
-                  <label for="input-student-code">Mã số sinh viên</label>
-                  <input
-                    type="text"
-                    id="input-student-code"
-                    name="studentCode"
-                    placeholder="Nhập MSSV nếu có (VD: 2200001234)"
-                  />
+                  <label for="input-phone">Số điện thoại <span class="req-star">*</span></label>
+                  <input type="tel" id="input-phone" name="phone" autocomplete="tel" inputmode="tel" maxlength="15"
+                    placeholder="VD: 0912345678" required />
+                  <span class="field-error" id="err-phone" role="alert"></span>
                 </div>
 
                 <div class="form-field">
-                  <label for="select-academic-year">Năm học</label>
-                  <select id="select-academic-year" name="academicYear">
-                    <option value="">-- Chọn năm học --</option>
+                  <label for="select-birth-year">Năm sinh <span class="req-star">*</span></label>
+                  <select id="select-birth-year" name="birthYear" required>
+                    <option value="">-- Chọn năm sinh --</option>
                   </select>
+                  <span class="field-error" id="err-birth-year" role="alert"></span>
                 </div>
 
                 <div class="form-field">
-                  <label for="select-faculty">Khoa</label>
-                  <select id="select-faculty" name="faculty">
-                    <option value="">-- Chọn Khoa / Viện đào tạo --</option>
+                  <label for="select-major">Ngành học mong muốn <span class="req-star">*</span></label>
+                  <select id="select-major" name="major" required>
+                    <option value="">-- Chọn ngành học mong muốn --</option>
                   </select>
-                </div>
-
-                <div class="form-field">
-                  <label for="select-major">Ngành học</label>
-                  <select id="select-major" name="major">
-                    <option value="">-- Chọn ngành học --</option>
-                  </select>
+                  <span class="field-error" id="err-major" role="alert"></span>
                 </div>
               </div>
             </div>
@@ -322,10 +300,21 @@
                 <input type="checkbox" id="input-consent" name="privacyConsent" />
                 <span class="custom-checkbox" aria-hidden="true"></span>
                 <span class="consent-text">
-                  Tôi đồng ý với <button type="button" id="btn-open-privacy" class="inline-link-btn">chính sách bảo mật và việc xử lý dữ liệu</button> của Trường Đại học Nguyễn Tất Thành để phục vụ cá nhân hóa kết quả trắc nghiệm. <span class="req-star">*</span>
+                  Tôi đã đọc và đồng ý với <button type="button" id="btn-open-privacy" class="inline-link-btn">chính sách bảo mật và xử lý dữ liệu cá nhân</button> của Trường Đại học Nguyễn Tất Thành. <span class="req-star">*</span>
                 </span>
               </label>
               <span class="field-error" id="err-consent" role="alert"></span>
+            </div>
+
+            <div class="consent-box hidden" id="guardian-consent-box">
+              <label class="checkbox-label" for="input-guardian-consent">
+                <input type="checkbox" id="input-guardian-consent" name="guardianConsent" />
+                <span class="custom-checkbox" aria-hidden="true"></span>
+                <span class="consent-text">
+                  Do bạn dưới 16 tuổi: Tôi xác nhận <strong>cha/mẹ hoặc người giám hộ</strong> đã biết và đồng ý cho tôi cung cấp các thông tin trên. <span class="req-star">*</span>
+                </span>
+              </label>
+              <span class="field-error" id="err-guardian-consent" role="alert"></span>
             </div>
 
             <div id="form-general-error" class="quiz-alert hidden" role="alert"></div>
@@ -530,11 +519,12 @@
         <button type="button" id="btn-close-privacy" class="modal-close-btn" aria-label="Đóng">×</button>
       </div>
       <div class="modal-body">
-        <p>Hệ thống Trắc nghiệm Tính cách MBTI – Trường Đại học Nguyễn Tất Thành (NTTU) cam kết tôn trọng và bảo vệ thông tin cá nhân của người tham gia:</p>
+        <p>Hệ thống Trắc nghiệm Tính cách &amp; Định hướng Nghề nghiệp MBTI – <strong>Trường Đại học Nguyễn Tất Thành (NTTU)</strong> cam kết thu thập tối thiểu và bảo vệ nghiêm ngặt dữ liệu cá nhân của học sinh theo <strong>Nghị định 13/2023/NĐ-CP</strong> về bảo vệ dữ liệu cá nhân:</p>
         <ul>
-          <li><strong>Mục đích thu thập:</strong> Cá nhân hóa hồ sơ kết quả MBTI, lưu trữ lịch sử phiên làm bài để bạn có thể xem lại hoặc tải báo cáo PDF, và hỗ trợ tư vấn định hướng học tập – nghề nghiệp.</li>
-          <li><strong>Phạm vi dữ liệu:</strong> Họ tên, Email (bắt buộc) và thông tin học tập bổ sung như MSSV, Khoa, Ngành, Năm học (tùy chọn).</li>
-          <li><strong>Bảo mật lưu trữ:</strong> Mỗi lần thực hiện được gán mã phiên riêng biệt và chỉ phục vụ mục đích giáo dục – hướng nghiệp tại NTTU.</li>
+          <li><strong>Phạm vi dữ liệu thu thập:</strong> Chỉ thu thập 6 thông tin cần thiết (<em>Họ và tên, Trường THPT đang học, Email, Số điện thoại, Năm sinh, Ngành học mong muốn</em>) sau khi bạn hoàn thành bài trắc nghiệm.</li>
+          <li><strong>Mục đích sử dụng:</strong> Cá nhân hóa hồ sơ kết quả MBTI, gửi tư vấn định hướng ngành học – tuyển sinh phù hợp từ NTTU và lưu trữ lịch sử phiên làm bài để bạn tải báo cáo PDF.</li>
+          <li><strong>Bảo vệ học sinh dưới 16 tuổi:</strong> Nếu bạn dưới 16 tuổi, hệ thống yêu cầu có sự biết và đồng ý của cha/mẹ hoặc người giám hộ hợp pháp trước khi gửi thông tin.</li>
+          <li><strong>Cam kết bảo mật &amp; Quyền của bạn:</strong> Không bán, không chia sẻ dữ liệu cho bên thứ ba ngoài mục đích tư vấn giáo dục của NTTU. Bạn có quyền yêu cầu xem lại, chỉnh sửa hoặc xóa thông tin cá nhân bất cứ lúc nào qua email <code>tuyensinh@ntt.edu.vn</code>.</li>
         </ul>
       </div>
       <div class="modal-footer">

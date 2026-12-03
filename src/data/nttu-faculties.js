@@ -68,8 +68,12 @@ const ACADEMIC_YEARS = [
   'Cựu sinh viên / Học viên sau đại học'
 ];
 
+// Năm sinh phổ biến của học sinh THPT & thí sinh tìm hiểu ngành
+const BIRTH_YEARS = [2011, 2010, 2009, 2008, 2007, 2006, 2005];
+
 module.exports = {
   NTTU_MAJORS,
   NTTU_FACULTIES,
-  ACADEMIC_YEARS
+  ACADEMIC_YEARS,
+  BIRTH_YEARS
 };

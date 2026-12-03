@@ -25,10 +25,26 @@ function getDb() {
   const schemaSql = fs.readFileSync(SCHEMA_PATH, 'utf8');
   db.exec(schemaSql);
 
+  ensureParticipantColumns(db);
   seedQuestionsIfNeeded(db);
 
   dbInstance = db;
   return db;
+}
+
+function ensureParticipantColumns(db) {
+  const cols = db.prepare('PRAGMA table_info(participants)').all().map((c) => c.name);
+  const additions = [
+    ['school', 'TEXT DEFAULT NULL'],
+    ['phone', 'TEXT DEFAULT NULL'],
+    ['birth_year', 'INTEGER DEFAULT NULL'],
+    ['guardian_consent', 'INTEGER NOT NULL DEFAULT 0']
+  ];
+  for (const [colName, colDef] of additions) {
+    if (!cols.includes(colName)) {
+      db.exec(`ALTER TABLE participants ADD COLUMN ${colName} ${colDef}`);
+    }
+  }
 }
 
 function seedQuestionsIfNeeded(db) {
@@ -212,20 +228,26 @@ function completeSessionWithParticipantAndResult({
       return getSessionByCode(session.session_code);
     }
 
-    // 1. Lưu Participant
+    // 1. Lưu Participant (Thông tin học sinh THPT)
     const pInfo = db
       .prepare(
-        `INSERT INTO participants (full_name, email, student_code, faculty, major, academic_year, privacy_consent)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`
+        `INSERT INTO participants (
+           full_name, school, email, phone, birth_year, major,
+           student_code, faculty, academic_year, privacy_consent, guardian_consent
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         participantData.fullName.trim(),
+        participantData.school ? participantData.school.trim() : null,
         participantData.email.trim().toLowerCase(),
+        participantData.phone ? participantData.phone.trim() : null,
+        participantData.birthYear ? Number(participantData.birthYear) : null,
+        participantData.major ? participantData.major.trim() : null,
         participantData.studentCode ? participantData.studentCode.trim() : null,
         participantData.faculty ? participantData.faculty.trim() : null,
-        participantData.major ? participantData.major.trim() : null,
         participantData.academicYear ? participantData.academicYear.trim() : null,
-        participantData.privacyConsent ? 1 : 0
+        participantData.privacyConsent ? 1 : 0,
+        participantData.guardianConsent ? 1 : 0
       );
     const participantId = Number(pInfo.lastInsertRowid);
 
@@ -334,11 +356,11 @@ function getLocalDatabaseOverview() {
       `SELECT mr.*,
               ts.session_code,
               p.full_name,
+              p.school,
               p.email,
-              p.student_code,
-              p.faculty,
-              p.major,
-              p.academic_year
+              p.phone,
+              p.birth_year,
+              p.major
        FROM mbti_results mr
        JOIN test_sessions ts ON ts.id = mr.session_id
        JOIN participants p ON p.id = mr.participant_id

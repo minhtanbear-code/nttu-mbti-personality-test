@@ -247,17 +247,21 @@ async function completeSessionWithParticipantAndResult({
     return getSessionByCode(session.session_code);
   }
 
-  // 1. Lưu Participant
+  // 1. Lưu Participant (Thông tin học sinh THPT)
   const { data: participant, error: pErr } = await sb
     .from('participants')
     .insert({
       full_name: participantData.fullName.trim(),
+      school: participantData.school ? participantData.school.trim() : null,
       email: participantData.email.trim().toLowerCase(),
+      phone: participantData.phone ? participantData.phone.trim() : null,
+      birth_year: participantData.birthYear ? Number(participantData.birthYear) : null,
+      major: participantData.major ? participantData.major.trim() : null,
       student_code: participantData.studentCode ? participantData.studentCode.trim() : null,
       faculty: participantData.faculty ? participantData.faculty.trim() : null,
-      major: participantData.major ? participantData.major.trim() : null,
       academic_year: participantData.academicYear ? participantData.academicYear.trim() : null,
-      privacy_consent: Boolean(participantData.privacyConsent)
+      privacy_consent: Boolean(participantData.privacyConsent),
+      guardian_consent: Boolean(participantData.guardianConsent)
     })
     .select('*')
     .single();
@@ -336,7 +340,7 @@ async function getDatabaseOverview() {
       .limit(500),
     sb
       .from('mbti_results')
-      .select('*, test_sessions(session_code, started_at, completed_at), participants(full_name, email, student_code, faculty, major, academic_year)', { count: 'exact' })
+      .select('*, test_sessions(session_code, started_at, completed_at), participants(full_name, school, email, phone, birth_year, major)', { count: 'exact' })
       .order('id', { ascending: false })
       .limit(200)
   ]);
@@ -377,11 +381,11 @@ async function getDatabaseOverview() {
     session_code: mr.test_sessions?.session_code || '',
     participant_id: mr.participant_id,
     full_name: mr.participants?.full_name || '',
+    school: mr.participants?.school || null,
     email: mr.participants?.email || '',
-    student_code: mr.participants?.student_code || null,
-    faculty: mr.participants?.faculty || null,
+    phone: mr.participants?.phone || null,
+    birth_year: mr.participants?.birth_year || null,
     major: mr.participants?.major || null,
-    academic_year: mr.participants?.academic_year || null,
     mbti_code: mr.mbti_code,
     personality_name: mr.personality_name,
     e_percentage: mr.e_percentage,
@@ -431,7 +435,7 @@ async function getExcelExportData() {
 
   const { data: rawResults = [] } = await sb
     .from('mbti_results')
-    .select('*, test_sessions(id, session_code, started_at, completed_at), participants(full_name, email, student_code, faculty, major, academic_year, privacy_consent)')
+    .select('*, test_sessions(id, session_code, started_at, completed_at), participants(full_name, school, email, phone, birth_year, major, privacy_consent, guardian_consent)')
     .order('id', { ascending: false });
 
   const summaryRows = (rawResults || []).map((mr) => ({
@@ -439,12 +443,13 @@ async function getExcelExportData() {
     session_id: mr.session_id,
     session_code: mr.test_sessions?.session_code || '',
     full_name: mr.participants?.full_name || '',
+    school: mr.participants?.school || '',
     email: mr.participants?.email || '',
-    student_code: mr.participants?.student_code || '',
-    faculty: mr.participants?.faculty || '',
+    phone: mr.participants?.phone || '',
+    birth_year: mr.participants?.birth_year || '',
     major: mr.participants?.major || '',
-    academic_year: mr.participants?.academic_year || '',
     privacy_consent: mr.participants?.privacy_consent ? 1 : 0,
+    guardian_consent: mr.participants?.guardian_consent ? 1 : 0,
     mbti_code: mr.mbti_code,
     personality_name: mr.personality_name,
     e_percentage: mr.e_percentage,

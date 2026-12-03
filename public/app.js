@@ -56,9 +56,16 @@
     participantForm: document.getElementById('participant-form'),
     inputFullname: document.getElementById('input-fullname'),
     inputEmail: document.getElementById('input-email'),
-    inputStudentCode: document.getElementById('input-student-code'),
-    selectAcademicYear: document.getElementById('select-academic-year'),
-    selectFaculty: document.getElementById('select-faculty'),
+    inputSchool: document.getElementById('input-school'),
+    inputPhone: document.getElementById('input-phone'),
+    selectBirthYear: document.getElementById('select-birth-year'),
+    inputGuardianConsent: document.getElementById('input-guardian-consent'),
+    guardianConsentBox: document.getElementById('guardian-consent-box'),
+    errSchool: document.getElementById('err-school'),
+    errPhone: document.getElementById('err-phone'),
+    errBirthYear: document.getElementById('err-birth-year'),
+    errMajor: document.getElementById('err-major'),
+    errGuardianConsent: document.getElementById('err-guardian-consent'),
     selectMajor: document.getElementById('select-major'),
     inputConsent: document.getElementById('input-consent'),
     errFullname: document.getElementById('err-fullname'),
@@ -139,9 +146,8 @@
         draftInfo: {
           fullName: dom.inputFullname.value || '',
           email: dom.inputEmail.value || '',
-          studentCode: dom.inputStudentCode.value || '',
-          academicYear: dom.selectAcademicYear.value || '',
-          faculty: dom.selectFaculty.value || '',
+          school: dom.inputSchool.value || '',
+          birthYear: dom.selectBirthYear.value || '',
           major: dom.selectMajor.value || '',
           consent: dom.inputConsent.checked
         }
@@ -220,30 +226,22 @@
 
   // ==================== DROPDOWN KHOA / NGÀNH / NĂM HỌC ====================
   function populateFormDropdowns() {
-    // Năm học
-    dom.selectAcademicYear.innerHTML = '<option value="">-- Chọn năm học --</option>';
-    state.academicYears.forEach((yr) => {
+    // Năm sinh (học sinh THPT & thí sinh tự do)
+    const currentYear = new Date().getFullYear();
+    dom.selectBirthYear.innerHTML = '<option value="">-- Chọn năm sinh --</option>';
+    for (let y = currentYear - 13; y >= currentYear - 30; y--) {
       const opt = document.createElement('option');
-      opt.value = yr;
-      opt.textContent = yr;
-      dom.selectAcademicYear.appendChild(opt);
-    });
-
-    // Khoa
-    dom.selectFaculty.innerHTML = '<option value="">-- Chọn Khoa / Viện đào tạo --</option>';
-    state.faculties.forEach((fac) => {
-      const opt = document.createElement('option');
-      opt.value = fac.name;
-      opt.textContent = fac.name;
-      dom.selectFaculty.appendChild(opt);
-    });
+      opt.value = String(y);
+      opt.textContent = String(y);
+      dom.selectBirthYear.appendChild(opt);
+    }
 
     renderMajorOptions('');
   }
 
   function renderMajorOptions(_selectedFacultyName, preferredMajor = '') {
     const currentVal = preferredMajor || dom.selectMajor.value || '';
-    dom.selectMajor.innerHTML = '<option value="">-- Chọn ngành học --</option>';
+    dom.selectMajor.innerHTML = '<option value="">-- Chọn ngành học mong muốn --</option>';
 
     state.majors.forEach((m) => {
       const opt = document.createElement('option');
@@ -418,55 +416,83 @@
   }
 
   // ==================== MÀN HÌNH 3: KIỂM TRA & GỬI THÔNG TIN ====================
+  // Các trường thông tin của học sinh THPT
+  const FORM_FIELDS = [
+    { key: 'fullName', el: () => dom.inputFullname, err: () => dom.errFullname },
+    { key: 'school', el: () => dom.inputSchool, err: () => dom.errSchool },
+    { key: 'email', el: () => dom.inputEmail, err: () => dom.errEmail },
+    { key: 'phone', el: () => dom.inputPhone, err: () => dom.errPhone },
+    { key: 'birthYear', el: () => dom.selectBirthYear, err: () => dom.errBirthYear },
+    { key: 'major', el: () => dom.selectMajor, err: () => dom.errMajor },
+    { key: 'privacyConsent', el: () => dom.inputConsent, err: () => dom.errConsent },
+    { key: 'guardianConsent', el: () => dom.inputGuardianConsent, err: () => dom.errGuardianConsent }
+  ];
+
+  const PHONE_REGEX = /^(0|\+84)(3|5|7|8|9)\d{8}$/;
+  const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function normalizePhone(v) {
+    return String(v || '').replace(/[\s.-]/g, '');
+  }
+
+  function isUnder16() {
+    const y = Number(dom.selectBirthYear.value);
+    if (!y) return false;
+    return new Date().getFullYear() - y < 16;
+  }
+
+  function updateGuardianConsentVisibility() {
+    const show = isUnder16();
+    dom.guardianConsentBox.classList.toggle('hidden', !show);
+    if (!show) {
+      dom.inputGuardianConsent.checked = false;
+      dom.errGuardianConsent.textContent = '';
+    }
+  }
+
   function clearFormErrors() {
-    dom.errFullname.textContent = '';
-    dom.errEmail.textContent = '';
-    dom.errConsent.textContent = '';
-    dom.inputFullname.classList.remove('input-invalid');
-    dom.inputEmail.classList.remove('input-invalid');
+    FORM_FIELDS.forEach((f) => {
+      f.err().textContent = '';
+      f.el().classList.remove('input-invalid');
+    });
     dom.formGeneralError.classList.add('hidden');
   }
 
   function validateParticipantForm() {
     clearFormErrors();
-    let valid = true;
-    let firstInvalidEl = null;
-
+    const errors = {};
     const fullName = dom.inputFullname.value.trim();
+    const school = dom.inputSchool.value.trim();
     const email = dom.inputEmail.value.trim();
-    const consent = dom.inputConsent.checked;
+    const phone = normalizePhone(dom.inputPhone.value);
 
-    if (fullName.length < 2) {
-      dom.errFullname.textContent = 'Vui lòng nhập đầy đủ họ và tên của bạn.';
-      dom.inputFullname.classList.add('input-invalid');
-      valid = false;
-      firstInvalidEl = firstInvalidEl || dom.inputFullname;
+    if (fullName.length < 2) errors.fullName = 'Vui lòng nhập đầy đủ họ và tên.';
+    if (school.length < 3) errors.school = 'Vui lòng nhập tên trường THPT bạn đang học.';
+    if (!email) errors.email = 'Vui lòng nhập email để nhận kết quả.';
+    else if (!EMAIL_REGEX.test(email)) errors.email = 'Email chưa đúng định dạng (VD: nguyenvana@gmail.com).';
+    if (!phone) errors.phone = 'Vui lòng nhập số điện thoại.';
+    else if (!PHONE_REGEX.test(phone)) errors.phone = 'Số điện thoại chưa hợp lệ (10 số, VD: 0912345678).';
+    if (!dom.selectBirthYear.value) errors.birthYear = 'Vui lòng chọn năm sinh.';
+    if (!dom.selectMajor.value) errors.major = 'Vui lòng chọn ngành học mong muốn.';
+    if (!dom.inputConsent.checked) errors.privacyConsent = 'Vui lòng đồng ý với chính sách bảo mật để tiếp tục.';
+    if (isUnder16() && !dom.inputGuardianConsent.checked) {
+      errors.guardianConsent = 'Bạn dưới 16 tuổi nên cần xác nhận cha/mẹ hoặc người giám hộ đã đồng ý.';
     }
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-    if (!email) {
-      dom.errEmail.textContent = 'Vui lòng nhập địa chỉ email để nhận hồ sơ kết quả.';
-      dom.inputEmail.classList.add('input-invalid');
-      valid = false;
-      firstInvalidEl = firstInvalidEl || dom.inputEmail;
-    } else if (!emailRegex.test(email)) {
-      dom.errEmail.textContent = 'Định dạng email chưa hợp lệ (ví dụ: sinhvien@nttu.edu.vn).';
-      dom.inputEmail.classList.add('input-invalid');
-      valid = false;
-      firstInvalidEl = firstInvalidEl || dom.inputEmail;
-    }
+    return showFieldErrors(errors);
+  }
 
-    if (!consent) {
-      dom.errConsent.textContent = 'Vui lòng đánh dấu đồng ý với chính sách bảo mật và xử lý dữ liệu.';
-      valid = false;
-      firstInvalidEl = firstInvalidEl || dom.inputConsent;
-    }
-
-    if (firstInvalidEl) {
-      firstInvalidEl.focus();
-    }
-
-    return valid;
+  function showFieldErrors(errors) {
+    let firstInvalidEl = null;
+    FORM_FIELDS.forEach((f) => {
+      if (errors[f.key]) {
+        f.err().textContent = errors[f.key];
+        f.el().classList.add('input-invalid');
+        firstInvalidEl = firstInvalidEl || f.el();
+      }
+    });
+    if (firstInvalidEl) firstInvalidEl.focus();
+    return !firstInvalidEl;
   }
 
   async function handleSubmitParticipantForm(e) {
@@ -501,11 +527,12 @@
       const participantPayload = {
         fullName: dom.inputFullname.value.trim(),
         email: dom.inputEmail.value.trim(),
-        studentCode: dom.inputStudentCode.value.trim(),
-        academicYear: dom.selectAcademicYear.value,
-        faculty: dom.selectFaculty.value,
+        school: dom.inputSchool.value.trim(),
+        phone: normalizePhone(dom.inputPhone.value),
+        birthYear: Number(dom.selectBirthYear.value),
         major: dom.selectMajor.value,
-        privacyConsent: dom.inputConsent.checked
+        privacyConsent: dom.inputConsent.checked,
+        guardianConsent: dom.inputGuardianConsent.checked
       };
 
       const res = await fetch(`/api/sessions/${encodeURIComponent(state.sessionCode)}/complete`, {
@@ -520,9 +547,7 @@
       const data = await res.json();
       if (!res.ok || !data.ok) {
         if (data.fieldErrors) {
-          if (data.fieldErrors.fullName) dom.errFullname.textContent = data.fieldErrors.fullName;
-          if (data.fieldErrors.email) dom.errEmail.textContent = data.fieldErrors.email;
-          if (data.fieldErrors.privacyConsent) dom.errConsent.textContent = data.fieldErrors.privacyConsent;
+          showFieldErrors(data.fieldErrors);
           if (data.fieldErrors.answers) {
             dom.formGeneralError.textContent = data.fieldErrors.answers;
             dom.formGeneralError.classList.remove('hidden');
@@ -535,6 +560,9 @@
       }
 
       state.completedData = data.completedData;
+      // Bảo mật: xóa bản nháp thông tin cá nhân khỏi trình duyệt sau khi gửi thành công (máy dùng chung)
+      dom.participantForm.reset();
+      updateGuardianConsentVisibility();
       const shareUrl = `/?session=${encodeURIComponent(state.sessionCode)}`;
       window.history.replaceState({}, '', shareUrl);
 
@@ -617,10 +645,8 @@
     dom.resultParticipantTags.innerHTML = '';
     const metaItems = [];
     if (participant) {
-      if (participant.studentCode) metaItems.push(`MSSV: ${participant.studentCode}`);
-      if (participant.faculty) metaItems.push(participant.faculty);
-      if (participant.major) metaItems.push(`Ngành: ${participant.major}`);
-      if (participant.academicYear) metaItems.push(participant.academicYear);
+      if (participant.school) metaItems.push(participant.school);
+      if (participant.major) metaItems.push(`Ngành mong muốn: ${participant.major}`);
     }
     metaItems.push(`Mã phiên: ${session.sessionCode}`);
     metaItems.forEach((txt) => {
@@ -806,11 +832,11 @@
         const d = localSaved.draftInfo;
         dom.inputFullname.value = d.fullName || '';
         dom.inputEmail.value = d.email || '';
-        dom.inputStudentCode.value = d.studentCode || '';
-        dom.selectAcademicYear.value = d.academicYear || '';
-        dom.selectFaculty.value = d.faculty || '';
-        renderMajorOptions(d.faculty || '', d.major || '');
+        dom.inputSchool.value = d.school || '';
+        dom.selectBirthYear.value = d.birthYear || '';
+        renderMajorOptions('', d.major || '');
         dom.inputConsent.checked = Boolean(d.consent);
+        updateGuardianConsentVisibility();
       }
 
       if (preferredScreen === 'info' && findFirstUnansweredIndex() === -1) {
@@ -945,12 +971,13 @@
             : 'Quản trị kinh doanh';
 
         dom.inputFullname.value = sampleNames[idx];
-        dom.inputEmail.value = `sinhvien${Math.floor(100 + Math.random() * 900)}@nttu.edu.vn`;
-        dom.inputStudentCode.value = `230000${Math.floor(1000 + Math.random() * 8999)}`;
-        dom.selectAcademicYear.value = 'Năm 2';
-        dom.selectFaculty.value = 'Khoa Quản trị kinh doanh';
-        renderMajorOptions('Khoa Quản trị kinh doanh', pickedMajor);
+        dom.inputEmail.value = `hocsinh${Math.floor(100 + Math.random() * 900)}@gmail.com`;
+        dom.inputSchool.value = 'THPT Nguyễn Thị Minh Khai';
+        dom.inputPhone.value = `09${Math.floor(10000000 + Math.random() * 89999999)}`;
+        dom.selectBirthYear.value = String(new Date().getFullYear() - 17);
+        renderMajorOptions('', pickedMajor);
         dom.inputConsent.checked = true;
+        updateGuardianConsentVisibility();
         clearFormErrors();
         saveLocalState();
         showToast(`Đã điền mẫu thông tin (${pickedMajor})! Nhấn "XEM KẾT QUẢ CỦA TÔI" để xem ngay.`);
@@ -1014,13 +1041,10 @@
       }
     });
 
-    // Màn hình 3: Lọc Ngành học theo Khoa
-    dom.selectFaculty.addEventListener('change', () => {
-      renderMajorOptions(dom.selectFaculty.value);
-      saveLocalState();
-    });
+    // Màn hình 3: Hiện xác nhận của phụ huynh nếu dưới 16 tuổi (Nghị định 13/2023/NĐ-CP)
+    dom.selectBirthYear.addEventListener('change', updateGuardianConsentVisibility);
 
-    ['inputFullname', 'inputEmail', 'inputStudentCode', 'selectAcademicYear', 'selectMajor', 'inputConsent'].forEach(
+    ['inputFullname', 'inputEmail', 'inputSchool', 'selectBirthYear', 'selectMajor', 'inputConsent'].forEach(
       (key) => {
         dom[key].addEventListener('input', () => saveLocalState());
         dom[key].addEventListener('change', () => saveLocalState());
