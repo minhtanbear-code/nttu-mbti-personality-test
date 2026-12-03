@@ -65,8 +65,11 @@
     errPhone: document.getElementById('err-phone'),
     errBirthYear: document.getElementById('err-birth-year'),
     errMajor: document.getElementById('err-major'),
+    errOtherMajor: document.getElementById('err-other-major'),
     errGuardianConsent: document.getElementById('err-guardian-consent'),
     selectMajor: document.getElementById('select-major'),
+    otherMajorWrap: document.getElementById('other-major-wrap'),
+    inputOtherMajor: document.getElementById('input-other-major'),
     inputConsent: document.getElementById('input-consent'),
     errFullname: document.getElementById('err-fullname'),
     errEmail: document.getElementById('err-email'),
@@ -149,6 +152,7 @@
           school: dom.inputSchool.value || '',
           birthYear: dom.selectBirthYear.value || '',
           major: dom.selectMajor.value || '',
+          otherMajor: dom.inputOtherMajor ? dom.inputOtherMajor.value || '' : '',
           consent: dom.inputConsent.checked
         }
       };
@@ -243,15 +247,29 @@
     const currentVal = preferredMajor || dom.selectMajor.value || '';
     dom.selectMajor.innerHTML = '<option value="">-- Chọn ngành học mong muốn --</option>';
 
-    state.majors.forEach((m) => {
+    const extraOptions = ['Khác', 'Chưa rõ định hướng'];
+    const allOptions = [...state.majors, ...extraOptions];
+
+    allOptions.forEach((m) => {
       const opt = document.createElement('option');
       opt.value = m;
       opt.textContent = m;
       dom.selectMajor.appendChild(opt);
     });
 
-    if (currentVal && state.majors.includes(currentVal)) {
+    if (currentVal && allOptions.includes(currentVal)) {
       dom.selectMajor.value = currentVal;
+    }
+    updateOtherMajorVisibility();
+  }
+
+  function updateOtherMajorVisibility() {
+    if (!dom.otherMajorWrap) return;
+    const isOther = dom.selectMajor.value === 'Khác';
+    dom.otherMajorWrap.classList.toggle('hidden', !isOther);
+    if (!isOther && dom.inputOtherMajor) {
+      dom.errOtherMajor.textContent = '';
+      dom.inputOtherMajor.classList.remove('input-invalid');
     }
   }
 
@@ -424,6 +442,7 @@
     { key: 'phone', el: () => dom.inputPhone, err: () => dom.errPhone },
     { key: 'birthYear', el: () => dom.selectBirthYear, err: () => dom.errBirthYear },
     { key: 'major', el: () => dom.selectMajor, err: () => dom.errMajor },
+    { key: 'otherMajor', el: () => dom.inputOtherMajor, err: () => dom.errOtherMajor },
     { key: 'privacyConsent', el: () => dom.inputConsent, err: () => dom.errConsent },
     { key: 'guardianConsent', el: () => dom.inputGuardianConsent, err: () => dom.errGuardianConsent }
   ];
@@ -473,7 +492,14 @@
     if (!phone) errors.phone = 'Vui lòng nhập số điện thoại.';
     else if (!PHONE_REGEX.test(phone)) errors.phone = 'Số điện thoại chưa hợp lệ (10 số, VD: 0912345678).';
     if (!dom.selectBirthYear.value) errors.birthYear = 'Vui lòng chọn năm sinh.';
-    if (!dom.selectMajor.value) errors.major = 'Vui lòng chọn ngành học mong muốn.';
+    if (!dom.selectMajor.value) {
+      errors.major = 'Vui lòng chọn ngành học mong muốn.';
+    } else if (dom.selectMajor.value === 'Khác') {
+      const otherText = dom.inputOtherMajor ? dom.inputOtherMajor.value.trim() : '';
+      if (otherText.length < 2) {
+        errors.otherMajor = 'Vui lòng nhập tên ngành học mong muốn khác.';
+      }
+    }
     if (!dom.inputConsent.checked) errors.privacyConsent = 'Vui lòng đồng ý với chính sách bảo mật để tiếp tục.';
     if (isUnder16() && !dom.inputGuardianConsent.checked) {
       errors.guardianConsent = 'Bạn dưới 16 tuổi nên cần xác nhận cha/mẹ hoặc người giám hộ đã đồng ý.';
@@ -531,6 +557,7 @@
         phone: normalizePhone(dom.inputPhone.value),
         birthYear: Number(dom.selectBirthYear.value),
         major: dom.selectMajor.value,
+        otherMajor: dom.selectMajor.value === 'Khác' && dom.inputOtherMajor ? dom.inputOtherMajor.value.trim() : '',
         privacyConsent: dom.inputConsent.checked,
         guardianConsent: dom.inputGuardianConsent.checked
       };
@@ -563,6 +590,7 @@
       // Bảo mật: xóa bản nháp thông tin cá nhân khỏi trình duyệt sau khi gửi thành công (máy dùng chung)
       dom.participantForm.reset();
       updateGuardianConsentVisibility();
+      updateOtherMajorVisibility();
       const shareUrl = `/?session=${encodeURIComponent(state.sessionCode)}`;
       window.history.replaceState({}, '', shareUrl);
 
@@ -835,6 +863,8 @@
         dom.inputSchool.value = d.school || '';
         dom.selectBirthYear.value = d.birthYear || '';
         renderMajorOptions('', d.major || '');
+        if (dom.inputOtherMajor) dom.inputOtherMajor.value = d.otherMajor || '';
+        updateOtherMajorVisibility();
         dom.inputConsent.checked = Boolean(d.consent);
         updateGuardianConsentVisibility();
       }
@@ -1043,6 +1073,24 @@
 
     // Màn hình 3: Hiện xác nhận của phụ huynh nếu dưới 16 tuổi (Nghị định 13/2023/NĐ-CP)
     dom.selectBirthYear.addEventListener('change', updateGuardianConsentVisibility);
+
+    dom.selectMajor.addEventListener('change', () => {
+      updateOtherMajorVisibility();
+      if (dom.selectMajor.value === 'Khác' && dom.inputOtherMajor) {
+        setTimeout(() => dom.inputOtherMajor.focus(), 50);
+      }
+      saveLocalState();
+    });
+
+    if (dom.inputOtherMajor) {
+      dom.inputOtherMajor.addEventListener('input', () => {
+        if (dom.inputOtherMajor.value.trim().length >= 2) {
+          dom.errOtherMajor.textContent = '';
+          dom.inputOtherMajor.classList.remove('input-invalid');
+        }
+        saveLocalState();
+      });
+    }
 
     ['inputFullname', 'inputEmail', 'inputSchool', 'selectBirthYear', 'selectMajor', 'inputConsent'].forEach(
       (key) => {

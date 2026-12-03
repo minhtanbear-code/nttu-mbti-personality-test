@@ -267,8 +267,18 @@ async function handleApi(req, res, parsedUrl) {
     if (!Number.isInteger(birthYearNum) || birthYearNum < 1995 || birthYearNum > currentYear - 10) {
       errors.birthYear = 'Vui lòng chọn năm sinh hợp lệ.';
     }
-    if (!participant.major || !NTTU_MAJORS.includes(String(participant.major).trim())) {
+    const selectedMajor = String(participant.major || '').trim();
+    const otherMajorText = String(participant.otherMajor || '').trim();
+    const allowedExtraMajors = ['Khác', 'Chưa rõ định hướng'];
+
+    if (!selectedMajor || (!NTTU_MAJORS.includes(selectedMajor) && !allowedExtraMajors.includes(selectedMajor))) {
       errors.major = 'Vui lòng chọn ngành học mong muốn.';
+    } else if (selectedMajor === 'Khác') {
+      if (otherMajorText.length < 2) {
+        errors.otherMajor = 'Vui lòng nhập tên ngành học mong muốn khác.';
+      } else {
+        participant.major = `Khác: ${otherMajorText}`;
+      }
     }
     if (!participant.privacyConsent) {
       errors.privacyConsent = 'Vui lòng đồng ý với chính sách bảo mật và xử lý dữ liệu để xem kết quả.';
