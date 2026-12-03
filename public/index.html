@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc nghiệm Tính cách MBTI – Trường Đại học Nguyễn Tất Thành (NTTU)</title>
+  <meta name="description" content="Khám phá cách bạn suy nghĩ, cảm nhận, giao tiếp và đưa ra quyết định thông qua bài trắc nghiệm MBTI dành cho sinh viên Trường Đại học Nguyễn Tất Thành (NTTU)." />
+  <link rel="icon" type="image/png" href="/assets/nttu-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== MÀN HÌNH 1: TRANG CHỦ ==================== -->
+    <section id="screen-home" class="screen active" aria-labelledby="home-title">
+      <header class="home-header container">
+        <a href="/" class="brand-logo-link" id="home-logo-link" aria-label="Trường Đại học Nguyễn Tất Thành">
+          <img src="/assets/nttu-logo.svg" alt="Logo Trường Đại học Nguyễn Tất Thành (NTTU)" class="nttu-logo-main" />
+        </a>
+        <div class="header-meta">
+          <span class="platform-pill">NTTU Career &amp; Personality Portal</span>
+        </div>
+      </header>
+
+      <main class="home-hero container">
+        <div class="hero-card">
+          <div class="hero-accent-bar" aria-hidden="true"></div>
+
+          <div class="hero-eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span>TRẮC NGHIỆM ĐỊNH HƯỚNG BẢN THÂN DÀNH CHO SINH VIÊN NTTU</span>
+          </div>
+
+          <h1 id="home-title" class="hero-title">
+            KHÁM PHÁ TÍNH CÁCH – HIỂU RÕ BẢN THÂN
+          </h1>
+
+          <p class="hero-description">
+            Khám phá cách bạn suy nghĩ, cảm nhận, giao tiếp và đưa ra quyết định thông qua bài trắc nghiệm MBTI.
+          </p>
+
+          <!-- Thông tin ngắn (Không có thời gian thực hiện theo đúng quy chuẩn) -->
+          <div class="hero-facts" role="list" aria-label="Thông tin bài trắc nghiệm">
+            <div class="fact-item" role="listitem">
+              <div class="fact-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M9 11l3 3L22 4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="fact-text">
+                <span class="fact-label">Số lượng câu hỏi</span>
+                <strong class="fact-value" id="home-question-count">60 câu hỏi</strong>
+              </div>
+            </div>
+
+            <div class="fact-divider" aria-hidden="true"></div>
+
+            <div class="fact-item" role="listitem">
+              <div class="fact-icon fact-icon-red" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="fact-text">
+                <span class="fact-label">Kết quả</span>
+                <strong class="fact-value">1 trong 16 nhóm tính cách</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-cta-wrap">
+            <button type="button" id="btn-start-quiz" class="btn btn-primary btn-cta-hero">
+              <span>BẮT ĐẦU KHÁM PHÁ NGHỀ NGHIỆP TƯƠNG LAI</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-arrow" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Khôi phục phiên đang làm dở nếu người dùng quay về Trang chủ -->
+          <div id="resume-banner" class="resume-banner hidden" role="region" aria-label="Khôi phục bài làm">
+            <div class="resume-info">
+              <span class="resume-badge">Phiên đang lưu</span>
+              <span id="resume-text">Bạn đang có bài làm dở chưa hoàn tất.</span>
+            </div>
+            <div class="resume-actions">
+              <button type="button" id="btn-resume-session" class="btn btn-outline-sm">Tiếp tục làm bài</button>
+            </div>
+          </div>
+
+          <div class="dimensions-preview" aria-label="4 cặp xu hướng đánh giá">
+            <div class="dim-pill"><strong>E / I</strong><span>Xu hướng năng lượng</span></div>
+            <div class="dim-pill"><strong>S / N</strong><span>Tiếp nhận thông tin</span></div>
+            <div class="dim-pill"><strong>T / F</strong><span>Ra quyết định</span></div>
+            <div class="dim-pill"><strong>J / P</strong><span>Phong cách hành động</span></div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="site-footer container">
+        <span class="admin-secret-trigger">© Trường Đại học Nguyễn Tất Thành (NTTU) – Hệ thống Trắc nghiệm Tính cách MBTI</span>
+        <div class="admin-only-panel hidden">
+          <a href="#" class="footer-local-link btn-admin-export-excel" title="Tải file tổng hợp Microsoft Excel (.xlsx)">📊 Xuất Sheet Excel (.xlsx)</a>
+          <a href="/local-tables" class="footer-local-link" title="Xem bảng cơ sở dữ liệu SQLite Local">Xem Bảng dữ liệu Local</a>
+          <button type="button" class="footer-local-link btn-admin-lock" title="Ẩn công cụ quản trị">🔒 Ẩn lại</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 2: LÀM TRẮC NGHIỆM MBTI ==================== -->
+    <section id="screen-quiz" class="screen" aria-labelledby="quiz-heading">
+      <header class="quiz-topbar">
+        <div class="container quiz-topbar-inner">
+          <button type="button" id="btn-quiz-logo" class="quiz-logo-btn" title="Về trang chủ (tiến trình được lưu tự động)">
+            <img src="/assets/nttu-logo.svg" alt="NTTU Logo" class="nttu-logo-compact" />
+          </button>
+
+          <h2 id="quiz-heading" class="quiz-page-title">Khám phá tính cách của bạn</h2>
+
+          <div class="quiz-topbar-right">
+            <button type="button" id="btn-quick-fill-quiz" class="btn-quick-test admin-only-item hidden" title="Tự động điền ngẫu nhiên 60 câu để kiểm thử nhanh">
+              ⚡ Điền nhanh 60 câu (Test)
+            </button>
+            <div class="quiz-session-tag" id="quiz-session-code-badge" title="Mã phiên làm bài riêng">
+              Phiên: --
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="quiz-main container">
+        <!-- Thanh tiến trình hoàn thành -->
+        <div class="quiz-progress-panel" aria-live="polite">
+          <div class="quiz-progress-meta">
+            <span class="question-counter" id="quiz-question-counter">Câu 1 / 60</span>
+            <span class="progress-percent" id="quiz-progress-percent">0% hoàn thành</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="quiz-progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="quiz-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Card câu hỏi tập trung ở chính giữa -->
+        <div class="question-stage">
+          <article id="question-card" class="question-card">
+            <div class="question-badge-row">
+              <span class="question-step-pill" id="question-step-pill">Câu hỏi 01</span>
+              <span class="saved-indicator" id="quiz-saved-indicator" aria-live="polite">Đã lưu tự động</span>
+            </div>
+
+            <p id="question-text" class="question-content">
+              Đang tải câu hỏi...
+            </p>
+
+            <!-- Thang đánh giá 5 mức -->
+            <div id="likert-options" class="likert-list" role="radiogroup" aria-label="Thang đánh giá 5 mức">
+              <button type="button" class="likert-option" data-value="1" role="radio" aria-checked="false">
+                <span class="likert-num">1</span>
+                <span class="likert-label">Hoàn toàn không đồng ý</span>
+                <span class="likert-check" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="likert-option" data-value="2" role="radio" aria-checked="false">
+                <span class="likert-num">2</span>
+                <span class="likert-label">Không đồng ý</span>
+                <span class="likert-check" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="likert-option" data-value="3" role="radio" aria-checked="false">
+                <span class="likert-num">3</span>
+                <span class="likert-label">Trung lập</span>
+                <span class="likert-check" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="likert-option" data-value="4" role="radio" aria-checked="false">
+                <span class="likert-num">4</span>
+                <span class="likert-label">Đồng ý</span>
+                <span class="likert-check" aria-hidden="true"></span>
+              </button>
+
+              <button type="button" class="likert-option" data-value="5" role="radio" aria-checked="false">
+                <span class="likert-num">5</span>
+                <span class="likert-label">Hoàn toàn đồng ý</span>
+                <span class="likert-check" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <div id="quiz-validation-msg" class="quiz-alert hidden" role="alert"></div>
+
+            <!-- Thanh điều hướng câu hỏi -->
+            <div class="quiz-nav-bar">
+              <button type="button" id="btn-prev-question" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" aria-hidden="true">
+                  <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Quay lại câu trước</span>
+              </button>
+
+              <button type="button" id="btn-next-question" class="btn btn-primary">
+                <span id="btn-next-label">Câu tiếp theo</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+            </div>
+          </article>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 3: ĐIỀN THÔNG TIN CÁ NHÂN ==================== -->
+    <section id="screen-info" class="screen" aria-labelledby="info-title">
+      <header class="quiz-topbar">
+        <div class="container quiz-topbar-inner">
+          <div class="quiz-logo-static">
+            <img src="/assets/nttu-logo.svg" alt="NTTU Logo" class="nttu-logo-compact" />
+          </div>
+          <span class="quiz-page-title">Hoàn tất hồ sơ cá nhân hóa</span>
+          <div class="quiz-topbar-right">
+            <button type="button" id="btn-quick-fill-info" class="btn-quick-test admin-only-item hidden" title="Tự động điền dữ liệu mẫu sinh viên để kiểm thử nhanh">
+              ⚡ Điền mẫu thông tin (Test)
+            </button>
+            <div class="quiz-session-tag" id="info-session-code-badge">100% câu hỏi</div>
+          </div>
+        </div>
+      </header>
+
+      <main class="info-main container">
+        <div class="info-card">
+          <div class="completion-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <h2 id="info-title" class="info-title">Bạn đã hoàn thành bài trắc nghiệm!</h2>
+          <p class="info-description">
+            Chỉ còn một bước nữa để khám phá hồ sơ tính cách của bạn. Hãy cung cấp một số thông tin để chúng tôi cá nhân hóa kết quả.
+          </p>
+
+          <form id="participant-form" novalidate>
+            <div class="form-section-block">
+              <div class="form-section-header">
+                <span class="section-dot required-dot"></span>
+                <h3>Thông tin bắt buộc</h3>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="input-fullname">Họ và tên <span class="req-star">*</span></label>
+                  <input
+                    type="text"
+                    id="input-fullname"
+                    name="fullName"
+                    autocomplete="name"
+                    placeholder="Nhập họ và tên (VD: Nguyễn Văn A)"
+                    required
+                  />
+                  <span class="field-error" id="err-fullname" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="input-email">Email <span class="req-star">*</span></label>
+                  <input
+                    type="email"
+                    id="input-email"
+                    name="email"
+                    autocomplete="email"
+                    placeholder="Nhập email (VD: nguyenvana@nttu.edu.vn)"
+                    required
+                  />
+                  <span class="field-error" id="err-email" role="alert"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section-block optional-block">
+              <div class="form-section-header">
+                <span class="section-dot"></span>
+                <h3>Thông tin bổ sung <span class="optional-tag">(Không bắt buộc)</span></h3>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-field">
+                  <label for="input-student-code">Mã số sinh viên</label>
+                  <input
+                    type="text"
+                    id="input-student-code"
+                    name="studentCode"
+                    placeholder="Nhập MSSV nếu có (VD: 2200001234)"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label for="select-academic-year">Năm học</label>
+                  <select id="select-academic-year" name="academicYear">
+                    <option value="">-- Chọn năm học --</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="select-faculty">Khoa</label>
+                  <select id="select-faculty" name="faculty">
+                    <option value="">-- Chọn Khoa / Viện đào tạo --</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label for="select-major">Ngành học</label>
+                  <select id="select-major" name="major">
+                    <option value="">-- Chọn ngành học --</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="consent-box">
+              <label class="checkbox-label" for="input-consent">
+                <input type="checkbox" id="input-consent" name="privacyConsent" />
+                <span class="custom-checkbox" aria-hidden="true"></span>
+                <span class="consent-text">
+                  Tôi đồng ý với <button type="button" id="btn-open-privacy" class="inline-link-btn">chính sách bảo mật và việc xử lý dữ liệu</button> của Trường Đại học Nguyễn Tất Thành để phục vụ cá nhân hóa kết quả trắc nghiệm. <span class="req-star">*</span>
+                </span>
+              </label>
+              <span class="field-error" id="err-consent" role="alert"></span>
+            </div>
+
+            <div id="form-general-error" class="quiz-alert hidden" role="alert"></div>
+
+            <div class="info-actions">
+              <button type="submit" id="btn-submit-info" class="btn btn-primary btn-submit-result">
+                <span id="btn-submit-text">XEM KẾT QUẢ CỦA TÔI</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" class="btn-arrow" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </button>
+
+              <button type="button" id="btn-back-to-quiz" class="btn-text-back">
+                ← Quay lại kiểm tra đáp án câu cuối
+              </button>
+            </div>
+          </form>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== MÀN HÌNH 4: KẾT QUẢ MBTI ==================== -->
+    <section id="screen-result" class="screen" aria-labelledby="result-greeting">
+      <header class="quiz-topbar no-print">
+        <div class="container quiz-topbar-inner">
+          <a href="/" class="quiz-logo-btn" id="btn-result-home-logo" title="Trang chủ NTTU MBTI">
+            <img src="/assets/nttu-logo.svg" alt="NTTU Logo" class="nttu-logo-compact" />
+          </a>
+          <span class="quiz-page-title">Hồ sơ tính cách MBTI cá nhân</span>
+          <div class="quiz-session-tag" id="result-session-badge">Phiên: --</div>
+        </div>
+      </header>
+
+      <main class="result-main container">
+        <!-- Khu vực được xuất PDF chuẩn hóa -->
+        <div id="pdf-report-root" class="report-container">
+          <!-- Đầu trang báo cáo khi in/xuất PDF -->
+          <div class="report-brand-strip">
+            <img src="/assets/nttu-logo.svg" alt="Trường Đại học Nguyễn Tất Thành" class="report-logo" />
+            <div class="report-brand-meta">
+              <strong>BÁO CÁO KẾT QUẢ TRẮC NGHIỆM TÍNH CÁCH MBTI</strong>
+              <span id="report-meta-line">Trường Đại học Nguyễn Tất Thành (NTTU)</span>
+            </div>
+          </div>
+
+          <!-- Hero kết quả cá nhân hóa -->
+          <div class="result-hero-card">
+            <div class="result-hero-content">
+              <span class="result-group-pill" id="result-group-pill">Nhóm tính cách</span>
+              <p id="result-greeting" class="result-greeting">Xin chào Bạn!</p>
+              <h1 id="result-headline" class="result-headline">
+                Bạn thuộc nhóm tính cách <span class="highlight-code" id="result-code-inline">ENFP</span> – <span id="result-name-inline">Người truyền cảm hứng</span>.
+              </h1>
+              <p id="result-tagline" class="result-tagline"></p>
+
+              <div id="result-participant-tags" class="participant-meta-tags"></div>
+            </div>
+
+            <div class="result-illustration-box">
+              <div id="result-illustration" class="illustration-frame" aria-label="Hình minh họa nhóm tính cách"></div>
+              <div class="code-badge-large">
+                <span class="code-letters" id="result-code-big">ENFP</span>
+                <span class="code-subname" id="result-name-big">Người truyền cảm hứng</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action buttons (ẩn khi render PDF) -->
+          <div class="result-action-bar no-print" data-html2canvas-ignore="true">
+            <button type="button" id="btn-download-pdf" class="btn btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span id="btn-pdf-label">Tải kết quả PDF</span>
+            </button>
+
+            <button type="button" id="btn-share-result" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" aria-hidden="true">
+                <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+              </svg>
+              <span>Chia sẻ kết quả</span>
+            </button>
+
+            <button type="button" id="btn-retake-quiz" class="btn btn-outline-red">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Làm lại trắc nghiệm</span>
+            </button>
+          </div>
+
+          <!-- Mô tả tổng quan & Biểu đồ 4 cặp xu hướng -->
+          <div class="result-two-col">
+            <section class="result-panel">
+              <h3 class="panel-title">
+                <span class="title-bar"></span>
+                Mô tả tổng quan
+              </h3>
+              <p id="result-overview" class="overview-paragraph"></p>
+            </section>
+
+            <section class="result-panel">
+              <h3 class="panel-title">
+                <span class="title-bar"></span>
+                Biểu đồ 4 cặp xu hướng
+              </h3>
+              <div id="result-dimensions-chart" class="dimensions-chart"></div>
+            </section>
+          </div>
+
+          <!-- Điểm mạnh & Điểm cần cải thiện -->
+          <div class="result-two-col">
+            <section class="result-panel strength-panel">
+              <h3 class="panel-title">
+                <span class="title-bar bar-blue"></span>
+                Điểm mạnh nổi bật
+              </h3>
+              <ul id="result-strengths" class="trait-list strength-list"></ul>
+            </section>
+
+            <section class="result-panel improve-panel">
+              <h3 class="panel-title">
+                <span class="title-bar bar-red"></span>
+                Điểm cần cải thiện
+              </h3>
+              <ul id="result-improvements" class="trait-list improve-list"></ul>
+            </section>
+          </div>
+
+          <!-- Phong cách Giao tiếp / Học tập / Làm việc -->
+          <div class="result-three-col">
+            <section class="result-panel style-card">
+              <div class="style-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h4>Phong cách giao tiếp</h4>
+              <p id="result-communication"></p>
+            </section>
+
+            <section class="result-panel style-card">
+              <div class="style-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+              </div>
+              <h4>Phong cách học tập</h4>
+              <p id="result-learning"></p>
+            </section>
+
+            <section class="result-panel style-card">
+              <div class="style-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
+                </svg>
+              </div>
+              <h4>Phong cách làm việc</h4>
+              <p id="result-work"></p>
+            </section>
+          </div>
+
+          <!-- Gợi ý ngành nghề và lĩnh vực khám phá tại NTTU -->
+          <section class="result-panel career-panel">
+            <h3 class="panel-title">
+              <span class="title-bar"></span>
+              Gợi ý ngành nghề và lĩnh vực khám phá
+            </h3>
+
+            <div class="career-grid">
+              <div class="career-col">
+                <h4>Lĩnh vực nghề nghiệp phù hợp</h4>
+                <div id="result-career-fields" class="career-chips"></div>
+              </div>
+
+              <div class="career-col nttu-majors-col">
+                <h4>Ngành đào tạo gợi ý tại Đại học Nguyễn Tất Thành (NTTU)</h4>
+                <div id="result-nttu-majors" class="career-chips nttu-chips"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <footer class="site-footer result-footer no-print">
+          <span class="admin-secret-trigger">Kết quả mang tính định hướng phát triển bản thân và nghề nghiệp cho sinh viên NTTU.</span>
+          <div class="admin-only-panel hidden">
+            <a href="#" class="footer-local-link btn-admin-export-excel">📊 Xuất Sheet Excel (.xlsx)</a>
+            <a href="/local-tables" class="footer-local-link">Xem Bảng dữ liệu Local</a>
+            <button type="button" class="footer-local-link btn-admin-lock" title="Ẩn công cụ quản trị">🔒 Ẩn lại</button>
+          </div>
+        </footer>
+      </main>
+    </section>
+  </div>
+
+  <!-- Modal Chính sách bảo mật dữ liệu -->
+  <div id="privacy-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="privacy-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="privacy-modal-title">Chính sách bảo mật &amp; xử lý dữ liệu</h3>
+        <button type="button" id="btn-close-privacy" class="modal-close-btn" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p>Hệ thống Trắc nghiệm Tính cách MBTI – Trường Đại học Nguyễn Tất Thành (NTTU) cam kết tôn trọng và bảo vệ thông tin cá nhân của người tham gia:</p>
+        <ul>
+          <li><strong>Mục đích thu thập:</strong> Cá nhân hóa hồ sơ kết quả MBTI, lưu trữ lịch sử phiên làm bài để bạn có thể xem lại hoặc tải báo cáo PDF, và hỗ trợ tư vấn định hướng học tập – nghề nghiệp.</li>
+          <li><strong>Phạm vi dữ liệu:</strong> Họ tên, Email (bắt buộc) và thông tin học tập bổ sung như MSSV, Khoa, Ngành, Năm học (tùy chọn).</li>
+          <li><strong>Bảo mật lưu trữ:</strong> Mỗi lần thực hiện được gán mã phiên riêng biệt và chỉ phục vụ mục đích giáo dục – hướng nghiệp tại NTTU.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-agree-privacy-modal" class="btn btn-primary">Tôi đã hiểu và đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Chia sẻ kết quả -->
+  <div id="share-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="share-modal-title">Chia sẻ hồ sơ tính cách MBTI</h3>
+        <button type="button" id="btn-close-share" class="modal-close-btn" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="share-summary-preview" class="share-preview-box"></p>
+        <label for="share-url-input" class="share-label">Đường dẫn xem lại kết quả cá nhân:</label>
+        <div class="share-copy-row">
+          <input type="text" id="share-url-input" readonly />
+          <button type="button" id="btn-copy-link" class="btn btn-primary">Sao chép link</button>
+        </div>
+        <div class="share-extra-actions">
+          <button type="button" id="btn-copy-summary" class="btn btn-secondary">Sao chép tóm tắt kết quả</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Nhập Mã Quản Trị (Ẩn hoàn toàn với sinh viên) -->
+  <div id="admin-code-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card" style="max-width:420px;">
+      <div class="modal-header">
+        <h3 id="admin-modal-title">Xác thực Quản trị viên</h3>
+        <button type="button" id="btn-close-admin-modal" class="modal-close-btn" aria-label="Đóng">×</button>
+      </div>
+      <form id="admin-code-form">
+        <div class="modal-body">
+          <p style="margin-top:0;">Nhập mã bí mật để hiển thị chức năng <strong>Xuất Sheet Excel</strong> và <strong>Bảng dữ liệu Local</strong>:</p>
+          <div class="form-field">
+            <input
+              type="password"
+              id="input-admin-code"
+              placeholder="Nhập mã quản trị..."
+              autocomplete="off"
+              required
+            />
+            <span class="field-error" id="err-admin-code" role="alert"></span>
+          </div>
+        </div>
+        <div class="modal-footer" style="gap:8px;">
+          <button type="button" id="btn-cancel-admin-modal" class="btn btn-secondary">Hủy</button>
+          <button type="submit" class="btn btn-primary">Mở khóa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast thông báo tinh tế -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/html2pdf.bundle.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

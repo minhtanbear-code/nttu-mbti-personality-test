@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/local-tables",
+      "destination": "/local-db.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/local-db.html"
+    }
+  ]
+}

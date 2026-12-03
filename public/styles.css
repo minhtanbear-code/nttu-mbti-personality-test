@@ -1,0 +1,1569 @@
+/* ============================================================================
+   NTTU PERSONALITY TEST (MBTI) – MODERN EDUCATIONAL PLATFORM STYLESHEET
+   Nhận diện thương hiệu Trường Đại học Nguyễn Tất Thành (NTTU):
+   - Nền trắng tinh khiết (#FFFFFF) & nền phụ (#F8FAFC)
+   - Xanh thương hiệu chính: #00529C
+   - Đỏ nhấn thương hiệu: #ED1C24
+   - Vàng huy hiệu phụ: #B39741
+   ============================================================================ */
+
+:root {
+  --nttu-blue: #00529C;
+  --nttu-blue-dark: #003D75;
+  --nttu-blue-soft: #EBF4FC;
+  --nttu-blue-border: #C8DDF2;
+  --nttu-red: #ED1C24;
+  --nttu-red-dark: #C8141B;
+  --nttu-red-soft: #FEF1F2;
+  --nttu-gold: #B39741;
+
+  --bg-white: #FFFFFF;
+  --bg-subtle: #F7FAFD;
+  --text-main: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border-light: #E2E8F0;
+  --border-medium: #CBD5E1;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 4px 14px rgba(0, 82, 156, 0.06);
+  --shadow-md: 0 12px 32px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 20px 48px rgba(0, 82, 156, 0.10);
+
+  --transition-fast: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-smooth: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-white);
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(0, 82, 156, 0.045) 0%, transparent 38%),
+    radial-gradient(circle at 92% 10%, rgba(237, 28, 36, 0.03) 0%, transparent 32%);
+  color: var(--text-main);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.container {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== SCREEN SWITCHING ==================== */
+.screen {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex;
+  animation: screenFadeIn 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes screenFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== BUTTONS ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.96rem;
+  border-radius: var(--radius-md);
+  padding: 13px 24px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-decoration: none;
+  user-select: none;
+}
+
+.btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-primary {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0, 82, 156, 0.22);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--nttu-blue-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(0, 82, 156, 0.28);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: var(--bg-white);
+  color: var(--text-main);
+  border-color: var(--border-medium);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--nttu-blue);
+  color: var(--nttu-blue);
+  background: var(--nttu-blue-soft);
+}
+
+.btn-outline-red {
+  background: var(--bg-white);
+  color: var(--nttu-red);
+  border-color: rgba(237, 28, 36, 0.35);
+}
+
+.btn-outline-red:hover:not(:disabled) {
+  background: var(--nttu-red-soft);
+  border-color: var(--nttu-red);
+}
+
+.btn-outline-sm {
+  background: var(--bg-white);
+  color: var(--nttu-blue);
+  border: 1.5px solid var(--nttu-blue);
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-outline-sm:hover {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+}
+
+.btn-arrow,
+.nav-icon {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.btn-primary:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+/* ==================== MÀN HÌNH 1: TRANG CHỦ ==================== */
+.home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 26px;
+  padding-bottom: 16px;
+}
+
+.brand-logo-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.nttu-logo-main {
+  height: 56px;
+  width: auto;
+  display: block;
+}
+
+.platform-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--nttu-blue-border);
+}
+
+.home-hero {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 20px;
+  padding-bottom: 36px;
+}
+
+.hero-card {
+  position: relative;
+  width: 100%;
+  max-width: 840px;
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 52px 52px 44px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero-accent-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, var(--nttu-blue) 0%, var(--nttu-blue) 76%, var(--nttu-red) 76%, var(--nttu-red) 100%);
+}
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  color: var(--nttu-blue);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 22px;
+}
+
+.eyebrow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nttu-red);
+}
+
+.hero-title {
+  margin: 0 auto 18px;
+  font-size: clamp(1.75rem, 3.6vw, 2.55rem);
+  font-weight: 800;
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  color: var(--nttu-blue);
+  max-width: 720px;
+}
+
+.hero-description {
+  margin: 0 auto 32px;
+  max-width: 630px;
+  font-size: 1.08rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.hero-facts {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 18px 32px;
+  margin-bottom: 34px;
+}
+
+.fact-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: left;
+}
+
+.fact-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fact-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.fact-icon-red {
+  background: var(--nttu-red-soft);
+  color: var(--nttu-red);
+}
+
+.fact-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.fact-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.fact-value {
+  font-size: 0.98rem;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.fact-divider {
+  width: 1px;
+  height: 36px;
+  background: var(--border-light);
+}
+
+.hero-cta-wrap {
+  margin-bottom: 28px;
+}
+
+.btn-cta-hero {
+  padding: 17px 34px;
+  font-size: 1.02rem;
+  letter-spacing: 0.02em;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--nttu-blue) 0%, #0062BA 100%);
+  border-bottom: 3px solid var(--nttu-blue-dark);
+}
+
+.resume-banner {
+  margin: 0 auto 26px;
+  max-width: 600px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  background: var(--nttu-blue-soft);
+  border: 1px solid var(--nttu-blue-border);
+  text-align: left;
+}
+
+.resume-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.resume-badge {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+}
+
+.dimensions-preview {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-light);
+}
+
+.dim-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+}
+
+.dim-pill strong {
+  font-size: 0.92rem;
+  color: var(--nttu-blue);
+  font-weight: 800;
+}
+
+.dim-pill span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 16px;
+  padding-bottom: 24px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.footer-local-link {
+  color: var(--nttu-blue);
+  text-decoration: none;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--nttu-blue-border);
+  background: var(--nttu-blue-soft);
+  transition: all var(--transition-fast);
+}
+
+.footer-local-link:hover {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+}
+
+/* ==================== MÀN HÌNH 2: LÀM TRẮC NGHIỆM ==================== */
+.quiz-topbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-light);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.quiz-topbar-inner {
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.quiz-logo-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.quiz-logo-btn:hover {
+  background: var(--bg-subtle);
+}
+
+.nttu-logo-compact {
+  height: 38px;
+  width: auto;
+  display: block;
+}
+
+.quiz-page-title {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--nttu-blue);
+  text-align: center;
+}
+
+.quiz-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-quick-test {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px dashed var(--nttu-blue);
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+}
+
+.btn-quick-test:hover {
+  background: var(--nttu-blue);
+  color: #FFFFFF;
+  border-style: solid;
+}
+
+.quiz-session-tag {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  padding: 5px 11px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.quiz-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 760px;
+  padding-top: 28px;
+  padding-bottom: 44px;
+}
+
+.quiz-progress-panel {
+  margin-bottom: 22px;
+}
+
+.quiz-progress-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+
+.question-counter {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--nttu-blue);
+}
+
+.progress-percent {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.progress-track {
+  width: 100%;
+  height: 9px;
+  background: #E6EEF6;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--nttu-blue) 0%, #0E74CE 85%, var(--nttu-red) 100%);
+  border-radius: 999px;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.question-stage {
+  width: 100%;
+}
+
+.question-card {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 38px 40px 34px;
+  box-shadow: var(--shadow-md);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.question-card.transitioning-out {
+  opacity: 0;
+  transform: translateX(-12px);
+}
+
+.question-card.transitioning-in {
+  animation: questionSlideIn 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes questionSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.question-badge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.question-step-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.saved-indicator {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.question-content {
+  margin: 0 0 28px;
+  font-size: clamp(1.16rem, 2.2vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.48;
+  color: var(--text-main);
+  min-height: 3.1em;
+}
+
+.likert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-bottom: 26px;
+}
+
+.likert-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: var(--bg-white);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: all var(--transition-fast);
+}
+
+.likert-option:hover {
+  border-color: var(--nttu-blue);
+  background: var(--bg-subtle);
+  transform: translateX(2px);
+}
+
+.likert-option.selected {
+  border-color: var(--nttu-blue);
+  background: var(--nttu-blue-soft);
+  box-shadow: 0 0 0 3px rgba(0, 82, 156, 0.10);
+}
+
+.likert-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-medium);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.likert-option.selected .likert-num {
+  background: var(--nttu-blue);
+  border-color: var(--nttu-blue);
+  color: #FFFFFF;
+}
+
+.likert-label {
+  flex: 1;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.likert-option.selected .likert-label {
+  color: var(--nttu-blue-dark);
+  font-weight: 700;
+}
+
+.likert-check {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--border-medium);
+  position: relative;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.likert-option.selected .likert-check {
+  border-color: var(--nttu-blue);
+  background: var(--nttu-blue);
+}
+
+.likert-option.selected .likert-check::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 3px;
+  width: 9px;
+  height: 5px;
+  border-left: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  transform: rotate(-45deg);
+}
+
+.quiz-alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--nttu-red-soft);
+  border: 1px solid rgba(237, 28, 36, 0.3);
+  color: var(--nttu-red-dark);
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-bottom: 18px;
+}
+
+.quiz-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-light);
+}
+
+/* ==================== MÀN HÌNH 3: THÔNG TIN CÁ NHÂN ==================== */
+.info-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 34px;
+  padding-bottom: 48px;
+}
+
+.info-card {
+  width: 100%;
+  max-width: 680px;
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 40px 42px 36px;
+  box-shadow: var(--shadow-md);
+}
+
+.completion-badge {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 18px;
+  border: 1px solid var(--nttu-blue-border);
+}
+
+.completion-badge svg {
+  width: 28px;
+  height: 28px;
+}
+
+.info-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--nttu-blue);
+}
+
+.info-description {
+  margin: 0 auto 28px;
+  max-width: 540px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.96rem;
+}
+
+.form-section-block {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.optional-block {
+  background: #FFFFFF;
+}
+
+.form-section-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+}
+
+.form-section-header h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.section-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nttu-blue);
+}
+
+.required-dot {
+  background: var(--nttu-red);
+}
+
+.optional-tag {
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-field label {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 6px;
+}
+
+.req-star {
+  color: var(--nttu-red);
+}
+
+.form-field input,
+.form-field select {
+  font-family: inherit;
+  font-size: 0.94rem;
+  color: var(--text-main);
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  padding: 11px 13px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  outline: none;
+}
+
+.form-field input::placeholder {
+  color: #94A3B8;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: var(--nttu-blue);
+  box-shadow: 0 0 0 3px rgba(0, 82, 156, 0.12);
+}
+
+.form-field input.input-invalid {
+  border-color: var(--nttu-red);
+  background: #FFFDFD;
+}
+
+.field-error {
+  font-size: 0.8rem;
+  color: var(--nttu-red);
+  font-weight: 600;
+  margin-top: 5px;
+  min-height: 1.1em;
+}
+
+.consent-box {
+  margin: 18px 0 22px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--nttu-blue);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.custom-checkbox {
+  display: none;
+}
+
+.inline-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--nttu-blue);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.info-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-submit-result {
+  width: 100%;
+  padding: 15px 28px;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.btn-text-back {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 10px;
+}
+
+.btn-text-back:hover {
+  color: var(--nttu-blue);
+}
+
+/* ==================== MÀN HÌNH 4: KẾT QUẢ MBTI ==================== */
+.result-main {
+  padding-top: 28px;
+  padding-bottom: 48px;
+}
+
+.report-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.report-brand-strip {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--nttu-blue);
+}
+
+.pdf-exporting .report-brand-strip {
+  display: flex;
+}
+
+.report-logo {
+  height: 44px;
+  width: auto;
+}
+
+.report-brand-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.report-brand-meta strong {
+  color: var(--nttu-blue);
+  font-size: 0.9rem;
+}
+
+.result-hero-card {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F3F8FE 100%);
+  border: 1px solid var(--nttu-blue-border);
+  border-top: 5px solid var(--nttu-blue);
+  border-radius: var(--radius-xl);
+  padding: 36px 40px;
+  display: grid;
+  grid-template-columns: 1.45fr 0.95fr;
+  gap: 32px;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+}
+
+.result-group-pill {
+  display: inline-block;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+  border: 1px solid var(--nttu-blue-border);
+}
+
+.result-greeting {
+  margin: 0 0 6px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.result-headline {
+  margin: 0 0 14px;
+  font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-main);
+}
+
+.highlight-code {
+  color: var(--nttu-blue);
+  background: rgba(0, 82, 156, 0.08);
+  padding: 1px 8px;
+  border-radius: 8px;
+}
+
+.result-tagline {
+  margin: 0 0 18px;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.participant-meta-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meta-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  padding: 5px 11px;
+  border-radius: 8px;
+}
+
+.result-illustration-box {
+  background: #FFFFFF;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: var(--shadow-xs);
+}
+
+.illustration-frame {
+  width: 152px;
+  height: 152px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.illustration-frame svg {
+  width: 100%;
+  height: 100%;
+}
+
+.code-badge-large {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.code-letters {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--nttu-blue);
+  line-height: 1.1;
+}
+
+.code-subname {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--nttu-red);
+}
+
+.result-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.result-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.result-three-col {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.result-panel {
+  background: var(--bg-white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-xs);
+}
+
+.panel-title {
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+
+.title-bar {
+  width: 4px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--nttu-blue);
+  flex-shrink: 0;
+}
+
+.bar-red {
+  background: var(--nttu-red);
+}
+
+.overview-paragraph {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+/* Biểu đồ 4 cặp xu hướng */
+.dimensions-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dim-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dim-row-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.dim-pole-win {
+  color: var(--nttu-blue);
+  font-weight: 800;
+}
+
+.dim-bar-dual {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #EDF2F7;
+  gap: 2px;
+}
+
+.dim-seg-left {
+  background: var(--nttu-blue);
+  transition: width 500ms ease;
+}
+
+.dim-seg-right {
+  background: #94A3B8;
+  transition: width 500ms ease;
+}
+
+.dim-seg-right.is-dominant {
+  background: var(--nttu-red);
+}
+
+.dim-seg-left.is-muted {
+  background: #CBD5E1;
+}
+
+/* Danh sách Điểm mạnh / Điểm cần cải thiện */
+.trait-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.trait-list li {
+  position: relative;
+  padding-left: 24px;
+  font-size: 0.94rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.strength-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--nttu-blue);
+  font-weight: 800;
+}
+
+.improve-list li::before {
+  content: '•';
+  position: absolute;
+  left: 4px;
+  top: -1px;
+  color: var(--nttu-red);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+/* Phong cách Giao tiếp / Học tập / Làm việc */
+.style-card h4 {
+  margin: 12px 0 8px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--nttu-blue);
+}
+
+.style-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+.style-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--nttu-blue-soft);
+  color: var(--nttu-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.style-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Ngành nghề & Lĩnh vực tại NTTU */
+.career-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+}
+
+.career-col h4 {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.career-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.career-chip {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.nttu-chips .career-chip {
+  background: var(--nttu-blue-soft);
+  border-color: var(--nttu-blue-border);
+  color: var(--nttu-blue-dark);
+}
+
+/* ==================== MODALS & TOAST ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 520px;
+  background: #FFFFFF;
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.12rem;
+  color: var(--nttu-blue);
+}
+
+.modal-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.modal-body {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.modal-body ul {
+  padding-left: 20px;
+  margin: 12px 0;
+}
+
+.modal-body li {
+  margin-bottom: 8px;
+}
+
+.modal-footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.share-preview-box {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 14px;
+}
+
+.share-label {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.share-copy-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.share-copy-row input {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.86rem;
+  background: var(--bg-subtle);
+}
+
+.share-extra-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text-main);
+  color: #FFFFFF;
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  z-index: 200;
+  animation: screenFadeIn 200ms ease;
+}
+
+/* ==================== PRINT & PDF OPTIMIZATION ==================== */
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .report-brand-strip {
+    display: flex !important;
+  }
+  .result-hero-card,
+  .result-panel {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 860px) {
+  .hero-card {
+    padding: 36px 24px 32px;
+  }
+  .dimensions-preview {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .result-hero-card,
+  .result-two-col,
+  .result-three-col,
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+  .nttu-logo-main {
+    height: 44px;
+  }
+  .platform-pill {
+    display: none;
+  }
+  .hero-facts {
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 16px 20px;
+    gap: 14px;
+  }
+  .fact-divider {
+    width: 100%;
+    height: 1px;
+  }
+  .btn-cta-hero {
+    width: 100%;
+    padding: 15px 18px;
+    font-size: 0.92rem;
+  }
+  .question-card,
+  .info-card {
+    padding: 24px 20px;
+  }
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .quiz-page-title {
+    font-size: 0.92rem;
+  }
+  .quiz-session-tag {
+    display: none;
+  }
+  .quiz-nav-bar {
+    flex-direction: column-reverse;
+  }
+  .quiz-nav-bar .btn {
+    width: 100%;
+  }
+  .result-action-bar .btn {
+    flex: 1 1 100%;
+  }
+}

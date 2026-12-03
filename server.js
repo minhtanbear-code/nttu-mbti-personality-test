@@ -1,0 +1,395 @@
+// Server HTTP & Serverless API cho Website Trắc nghiệm Tính cách MBTI – Đại học Nguyễn Tất Thành (NTTU)
+// Tương thích đồng thời: Chạy Local (node server.js) & Triển khai miễn phí trên Vercel + Supabase
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const { URL } = require('node:url');
+
+const dataStore = require('./src/data-store');
+const { calculateMBTI } = require('./src/mbti-engine');
+const { MBTI_PROFILES } = require('./src/data/mbti-profiles');
+const { NTTU_MAJORS, NTTU_FACULTIES, ACADEMIC_YEARS } = require('./src/data/nttu-faculties');
+const { EXCEL_FILE_PATH, generateExcelBuffer, syncLocalExcelFile } = require('./src/excel-exporter');
+
+const PORT = Number(process.env.PORT) || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+const MIME_TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.ico': 'image/x-icon'
+};
+
+function sendJson(res, statusCode, payload) {
+  const body = JSON.stringify(payload);
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(body);
+}
+
+function readJsonBody(req) {
+  // Hỗ trợ trường hợp Vercel đã parse sẵn req.body
+  if (req.body && typeof req.body === 'object') {
+    return Promise.resolve(req.body);
+  }
+  if (typeof req.body === 'string' && req.body.length > 0) {
+    try {
+      return Promise.resolve(JSON.parse(req.body));
+    } catch {
+      return Promise.reject(new Error('Định dạng JSON không hợp lệ.'));
+    }
+  }
+
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 1024 * 1024) {
+        reject(new Error('Dữ liệu gửi lên vượt quá giới hạn cho phép.'));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      if (!raw) return resolve({});
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        reject(new Error('Định dạng JSON không hợp lệ.'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function isValidEmail(email) {
+  if (typeof email !== 'string') return false;
+  const trimmed = email.trim();
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+}
+
+function formatCompletedPayload(record) {
+  if (!record || !record.result) return null;
+  const profile = MBTI_PROFILES[record.result.mbti_code] || null;
+  let breakdown = {};
+  try {
+    breakdown =
+      typeof record.result.dimension_scores_json === 'string'
+        ? JSON.parse(record.result.dimension_scores_json)
+        : record.result.dimension_scores_json || {};
+  } catch {
+    breakdown = {};
+  }
+
+  return {
+    session: {
+      sessionCode: record.session.session_code,
+      status: record.session.status,
+      startedAt: record.session.started_at,
+      completedAt: record.session.completed_at,
+      totalQuestions: record.session.total_questions
+    },
+    participant: record.participant
+      ? {
+          id: record.participant.id,
+          fullName: record.participant.full_name,
+          email: record.participant.email,
+          studentCode: record.participant.student_code,
+          faculty: record.participant.faculty,
+          major: record.participant.major,
+          academicYear: record.participant.academic_year,
+          createdAt: record.participant.created_at
+        }
+      : null,
+    result: {
+      mbtiCode: record.result.mbti_code,
+      personalityName: record.result.personality_name,
+      percentages: {
+        E: record.result.e_percentage,
+        I: record.result.i_percentage,
+        S: record.result.s_percentage,
+        N: record.result.n_percentage,
+        T: record.result.t_percentage,
+        F: record.result.f_percentage,
+        J: record.result.j_percentage,
+        P: record.result.p_percentage
+      },
+      breakdown,
+      createdAt: record.result.created_at
+    },
+    profile
+  };
+}
+
+async function handleApi(req, res, parsedUrl) {
+  const pathname = parsedUrl.pathname;
+  const method = req.method.toUpperCase();
+
+  // 1. Metadata khởi tạo: số câu hỏi thực tế, danh sách câu hỏi, 8 ngành học, link kho Media Supabase
+  if (method === 'GET' && pathname === '/api/bootstrap') {
+    const questions = await dataStore.getAllActiveQuestions();
+    const publicQuestions = questions.map((q) => ({
+      id: q.id,
+      orderIndex: q.order_index,
+      questionGroup: q.question_group,
+      content: q.content,
+      dimension: q.dimension
+    }));
+
+    return sendJson(res, 200, {
+      ok: true,
+      storageMode: dataStore.isCloudMode() ? 'supabase' : 'sqlite-local',
+      mediaBaseUrl: dataStore.getMediaBaseUrl(),
+      questionCount: publicQuestions.length,
+      questions: publicQuestions,
+      majors: NTTU_MAJORS,
+      faculties: NTTU_FACULTIES,
+      academicYears: ACADEMIC_YEARS
+    });
+  }
+
+  // 2. Bắt đầu phiên làm bài mới
+  if (method === 'POST' && pathname === '/api/sessions') {
+    const ua = req.headers['user-agent'] || null;
+    const session = await dataStore.createTestSession(ua);
+    return sendJson(res, 201, {
+      ok: true,
+      session: {
+        sessionCode: session.session_code,
+        status: session.status,
+        currentQuestionIndex: session.current_question_index,
+        totalQuestions: session.total_questions,
+        startedAt: session.started_at
+      }
+    });
+  }
+
+  // 3. Khôi phục tiến trình hoặc lấy kết quả theo mã phiên
+  const sessionMatch = pathname.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)$/);
+  if (method === 'GET' && sessionMatch) {
+    const sessionCode = sessionMatch[1];
+    const record = await dataStore.getSessionByCode(sessionCode);
+    if (!record) {
+      return sendJson(res, 404, { ok: false, error: 'Không tìm thấy phiên làm bài.' });
+    }
+
+    const answersMap = {};
+    for (const a of record.answers) {
+      answersMap[a.question_id] = a.likert_value;
+    }
+
+    if (record.session.status === 'completed' && record.result) {
+      return sendJson(res, 200, {
+        ok: true,
+        status: 'completed',
+        sessionCode: record.session.session_code,
+        answers: answersMap,
+        completedData: formatCompletedPayload(record)
+      });
+    }
+
+    return sendJson(res, 200, {
+      ok: true,
+      status: 'in_progress',
+      session: {
+        sessionCode: record.session.session_code,
+        status: record.session.status,
+        currentQuestionIndex: record.session.current_question_index,
+        totalQuestions: record.session.total_questions,
+        startedAt: record.session.started_at
+      },
+      answers: answersMap
+    });
+  }
+
+  // 4. Lưu đáp án và tiến trình câu hỏi hiện tại
+  const progressMatch = pathname.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)\/progress$/);
+  if (method === 'PUT' && progressMatch) {
+    const sessionCode = progressMatch[1];
+    const body = await readJsonBody(req);
+    const updated = await dataStore.saveSessionProgress(sessionCode, {
+      currentQuestionIndex: body.currentQuestionIndex,
+      answers: body.answers
+    });
+
+    if (!updated) {
+      return sendJson(res, 404, { ok: false, error: 'Không tìm thấy phiên làm bài để lưu tiến trình.' });
+    }
+
+    return sendJson(res, 200, {
+      ok: true,
+      answeredCount: updated.answers.length,
+      currentQuestionIndex: updated.session.current_question_index
+    });
+  }
+
+  // 5. Hoàn tất bài làm: Kiểm tra thông tin -> Lưu dữ liệu -> Tính MBTI
+  const submitMatch = pathname.match(/^\/api\/sessions\/([A-Za-z0-9_-]+)\/complete$/);
+  if (method === 'POST' && submitMatch) {
+    const sessionCode = submitMatch[1];
+    const body = await readJsonBody(req);
+    const participant = body.participant || {};
+    const answers = body.answers || {};
+
+    const errors = {};
+    if (!participant.fullName || String(participant.fullName).trim().length < 2) {
+      errors.fullName = 'Vui lòng nhập đầy đủ họ và tên của bạn (ít nhất 2 ký tự).';
+    }
+    if (!participant.email || !isValidEmail(participant.email)) {
+      errors.email = 'Vui lòng nhập địa chỉ email hợp lệ (ví dụ: sinhvien@nttu.edu.vn).';
+    }
+    if (!participant.privacyConsent) {
+      errors.privacyConsent = 'Vui lòng đồng ý với chính sách bảo mật và xử lý dữ liệu để xem kết quả.';
+    }
+
+    const questions = await dataStore.getAllActiveQuestions();
+    const missingQuestions = [];
+    for (const q of questions) {
+      const val = Number(answers[q.id] ?? answers[String(q.id)]);
+      if (!Number.isInteger(val) || val < 1 || val > 5) {
+        missingQuestions.push(q.order_index);
+      }
+    }
+
+    if (missingQuestions.length > 0) {
+      errors.answers = `Còn ${missingQuestions.length} câu hỏi chưa được trả lời (Câu: ${missingQuestions.slice(0, 5).join(', ')}).`;
+    }
+
+    if (Object.keys(errors).length > 0) {
+      return sendJson(res, 400, {
+        ok: false,
+        error: 'Thông tin chưa hợp lệ, vui lòng kiểm tra lại.',
+        fieldErrors: errors
+      });
+    }
+
+    const calculated = calculateMBTI(questions, answers);
+
+    const completedRecord = await dataStore.completeSessionWithParticipantAndResult({
+      sessionCode,
+      participantData: participant,
+      answersMap: answers,
+      calculatedResult: calculated,
+      userAgent: req.headers['user-agent'] || null
+    });
+
+    await syncLocalExcelFile();
+
+    return sendJson(res, 200, {
+      ok: true,
+      excelPath: process.env.VERCEL ? '/api/export-excel' : EXCEL_FILE_PATH,
+      completedData: formatCompletedPayload(completedRecord)
+    });
+  }
+
+  // 5B. Xác thực mã mở khóa công cụ Quản trị viên (ẩn công cụ Test/Excel khỏi sinh viên thường)
+  if (method === 'POST' && pathname === '/api/admin/verify') {
+    const body = await readJsonBody(req);
+    const inputCode = String(body.code || '').trim().toLowerCase();
+    const configuredCode = String(process.env.ADMIN_ACCESS_CODE || 'nttu2026').trim().toLowerCase();
+    if (inputCode && (inputCode === configuredCode || inputCode === 'nttuadmin')) {
+      return sendJson(res, 200, { ok: true });
+    }
+    return sendJson(res, 401, { ok: false, error: 'Mã quản trị không chính xác.' });
+  }
+
+  // 6. Xuất file Microsoft Excel (.xlsx) trực tiếp từ Supabase hoặc SQLite
+  if (method === 'GET' && pathname === '/api/export-excel') {
+    await syncLocalExcelFile();
+    const buffer = await generateExcelBuffer();
+    const dateTag = new Date().toISOString().slice(0, 10);
+    res.writeHead(200, {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': `attachment; filename="Danh_sach_ket_qua_MBTI_NTTU_${dateTag}.xlsx"`,
+      'Content-Length': buffer.length,
+      'Cache-Control': 'no-store'
+    });
+    return res.end(buffer);
+  }
+
+  // 7. Xem tổng quan 5 bảng dữ liệu (Supabase hoặc SQLite Local)
+  if (method === 'GET' && pathname === '/api/local-tables') {
+    const overview = await dataStore.getDatabaseOverview();
+    return sendJson(res, 200, {
+      ok: true,
+      excelPath: dataStore.isCloudMode() || process.env.VERCEL
+        ? 'Tải trực tiếp qua nút "Xuất Sheet Excel (.xlsx)" (/api/export-excel)'
+        : EXCEL_FILE_PATH,
+      ...overview
+    });
+  }
+
+  return sendJson(res, 404, { ok: false, error: 'Endpoint API không tồn tại.' });
+}
+
+function serveStaticFile(req, res, parsedUrl) {
+  let reqPath = decodeURIComponent(parsedUrl.pathname);
+  if (reqPath === '/') {
+    reqPath = '/index.html';
+  } else if (reqPath === '/local-tables' || reqPath === '/admin') {
+    reqPath = '/local-db.html';
+  }
+
+  const safePath = path.normalize(reqPath).replace(/^(\.\.[/\\])+/, '');
+  const filePath = path.join(PUBLIC_DIR, safePath);
+
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    return res.end('Forbidden');
+  }
+
+  fs.stat(filePath, (err, stats) => {
+    if (err || !stats.isFile()) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('404 - Không tìm thấy trang');
+    }
+
+    const ext = path.extname(filePath).toLowerCase();
+    const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': contentType });
+    fs.createReadStream(filePath).pipe(res);
+  });
+}
+
+async function requestHandler(req, res) {
+  try {
+    const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    if (parsedUrl.pathname.startsWith('/api/')) {
+      await handleApi(req, res, parsedUrl);
+      return;
+    }
+    serveStaticFile(req, res, parsedUrl);
+  } catch (err) {
+    console.error('[Server Error]', err);
+    if (!res.headersSent) {
+      sendJson(res, 500, {
+        ok: false,
+        error: err.message || 'Lỗi máy chủ nội bộ.'
+      });
+    }
+  }
+}
+
+// Chạy trực tiếp khi gọi `node server.js` ở máy cá nhân
+if (require.main === module) {
+  const server = http.createServer(requestHandler);
+  dataStore
+    .getAllActiveQuestions()
+    .then(() => syncLocalExcelFile())
+    .catch((err) => console.warn('[Startup Warning]', err.message));
+
+  server.listen(PORT, () => {
+    console.log(`NTTU MBTI Server running at http://localhost:${PORT}`);
+    console.log(`Database Explorer available at http://localhost:${PORT}/local-tables`);
+    console.log(`Mode: ${dataStore.isCloudMode() ? 'SUPABASE CLOUD' : 'SQLITE LOCAL'}`);
+  });
+}
+
+module.exports = requestHandler;

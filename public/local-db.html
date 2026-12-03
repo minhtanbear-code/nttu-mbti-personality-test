@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng Dữ Liệu Local (SQLite) – NTTU Personality Test</title>
+  <link rel="icon" type="image/png" href="/assets/nttu-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --nttu-blue: #00529C;
+      --nttu-blue-dark: #003D75;
+      --nttu-blue-soft: #EBF4FC;
+      --nttu-red: #ED1C24;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --muted: #64748B;
+      --bg: #F8FAFC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand img { height: 42px; width: auto; }
+    .brand-title h1 {
+      margin: 0;
+      font-size: 1.08rem;
+      color: var(--nttu-blue);
+      font-weight: 800;
+    }
+    .brand-title span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      text-decoration: none;
+      transition: 0.15s ease;
+    }
+    .btn:hover { border-color: var(--nttu-blue); color: var(--nttu-blue); }
+    .btn-primary {
+      background: var(--nttu-blue);
+      color: #FFFFFF;
+      border-color: var(--nttu-blue);
+    }
+    .btn-primary:hover { background: var(--nttu-blue-dark); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--nttu-blue-dark); color: #FFFFFF; }
+    .btn-excel {
+      background: #107C41;
+      color: #FFFFFF;
+      border-color: #107C41;
+    }
+    .btn-excel:hover {
+      background: #0B5C30;
+      border-color: #0B5C30;
+      color: #FFFFFF;
+    }
+    .wrap {
+      max-width: 1320px;
+      margin: 24px auto 48px;
+      padding: 0 24px;
+    }
+    .db-banner {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--nttu-blue);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .db-path code {
+      background: var(--nttu-blue-soft);
+      color: var(--nttu-blue);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      text-align: left;
+    }
+    .stat-card:hover { border-color: var(--nttu-blue); }
+    .stat-card.active {
+      border-color: var(--nttu-blue);
+      background: var(--nttu-blue-soft);
+      box-shadow: 0 4px 14px rgba(0, 82, 156, 0.08);
+    }
+    .stat-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .stat-card.active .stat-name { color: var(--nttu-blue); }
+    .stat-count {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0 2px;
+    }
+    .stat-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .panel {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .panel-toolbar {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--nttu-blue);
+      margin: 0;
+    }
+    .toolbar-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      min-width: 240px;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th {
+      background: #F1F5F9;
+      color: #334155;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #F1F5F9;
+      vertical-align: top;
+      max-width: 380px;
+    }
+    tr:hover td { background: #FAFBFD; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-completed { background: #DCFCE7; color: #166534; }
+    .badge-progress { background: #FEF3C7; color: #92400E; }
+    .badge-mbti { background: var(--nttu-blue); color: #FFFFFF; letter-spacing: 0.05em; }
+    .empty-state {
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+    .schema-section {
+      margin-top: 24px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 24px;
+    }
+    .schema-section h3 {
+      margin: 0 0 12px;
+      font-size: 0.98rem;
+      color: var(--nttu-blue);
+    }
+    pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 16px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      margin: 0;
+    }
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="/"><img src="/assets/nttu-logo.svg" alt="NTTU Logo" /></a>
+      <div class="brand-title">
+        <h1>HỆ THỐNG BẢNG DỮ LIỆU LOCAL (SQLite)</h1>
+        <span>Quản lý liên kết: Participants • Questions • Test Sessions • Answers • MBTI Results</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <a href="/api/export-excel" class="btn btn-excel">📊 Tải Sheet Excel (.xlsx)</a>
+      <button type="button" id="btn-refresh" class="btn">Làm mới dữ liệu</button>
+      <a href="/" class="btn btn-primary">← Quay lại Website Trắc nghiệm</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="db-banner">
+      <div class="db-path" style="display:flex;flex-direction:column;gap:6px;">
+        <div>
+          <strong>Tệp SQLite Local:</strong>
+          <code id="db-file-path">Đang tải...</code>
+        </div>
+        <div>
+          <strong>Tệp Excel tự động đồng bộ:</strong>
+          <code id="excel-file-path" style="background:#DCFCE7;color:#166534;">Đang tải...</code>
+        </div>
+      </div>
+      <div style="font-size: 0.84rem; color: var(--muted);">
+        Liên kết khóa ngoại (Foreign Keys): <strong>ON</strong> • Chế độ ghi: <strong>WAL</strong>
+      </div>
+    </div>
+
+    <!-- 5 Bảng liên kết -->
+    <div class="stats-grid" id="table-tabs">
+      <div class="stat-card active" data-table="mbti_results">
+        <div class="stat-name">1. mbti_results</div>
+        <div class="stat-count" id="cnt-mbti_results">0</div>
+        <div class="stat-desc">Kết quả tính cách MBTI</div>
+      </div>
+      <div class="stat-card" data-table="participants">
+        <div class="stat-name">2. participants</div>
+        <div class="stat-count" id="cnt-participants">0</div>
+        <div class="stat-desc">Thông tin người tham gia</div>
+      </div>
+      <div class="stat-card" data-table="test_sessions">
+        <div class="stat-name">3. test_sessions</div>
+        <div class="stat-count" id="cnt-test_sessions">0</div>
+        <div class="stat-desc">Lịch sử phiên làm bài</div>
+      </div>
+      <div class="stat-card" data-table="answers">
+        <div class="stat-name">4. answers</div>
+        <div class="stat-count" id="cnt-answers">0</div>
+        <div class="stat-desc">Câu trả lời của từng phiên</div>
+      </div>
+      <div class="stat-card" data-table="questions">
+        <div class="stat-name">5. questions</div>
+        <div class="stat-count" id="cnt-questions">0</div>
+        <div class="stat-desc">Danh sách câu hỏi MBTI</div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-toolbar">
+        <h2 class="panel-title" id="active-table-title">Bảng: mbti_results</h2>
+        <div class="toolbar-controls">
+          <input type="search" id="search-box" class="search-input" placeholder="Tìm theo tên, email, MSSV, mã phiên, MBTI..." />
+          <a href="/api/export-excel" class="btn btn-excel">📊 Xuất Sheet Excel (.xlsx)</a>
+          <button type="button" id="btn-export-csv" class="btn">Xuất CSV</button>
+          <button type="button" id="btn-export-json" class="btn">Xuất JSON</button>
+        </div>
+      </div>
+      <div class="table-scroll" id="table-container">
+        <div class="empty-state">Đang tải dữ liệu bảng local...</div>
+      </div>
+    </section>
+
+    <section class="schema-section">
+      <h3>Cấu trúc SQL DDL của bảng đang chọn (<span id="schema-table-name">mbti_results</span>)</h3>
+      <pre id="schema-sql-viewer">-- Đang tải cấu trúc SQL...</pre>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      let dbPayload = null;
+      let currentTable = 'mbti_results';
+      let searchTerm = '';
+
+      const tableLabels = {
+        mbti_results: 'Bảng mbti_results – Kết quả tính cách MBTI',
+        participants: 'Bảng participants – Thông tin người tham gia',
+        test_sessions: 'Bảng test_sessions – Lịch sử phiên thực hiện bài trắc nghiệm',
+        answers: 'Bảng answers – Chi tiết câu trả lời (Thang 1–5)',
+        questions: 'Bảng questions – Bộ câu hỏi MBTI chuẩn hóa (4 cặp E/I, S/N, T/F, J/P)'
+      };
+
+      function escapeHtml(val) {
+        if (val === null || val === undefined) return '<span style="color:#94A3B8">—</span>';
+        return String(val)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function getFilteredRows() {
+        if (!dbPayload || !dbPayload.tables[currentTable]) return [];
+        const rows = dbPayload.tables[currentTable];
+        if (!searchTerm.trim()) return rows;
+        const q = searchTerm.trim().toLowerCase();
+        return rows.filter((r) =>
+          Object.values(r).some((v) => v !== null && String(v).toLowerCase().includes(q))
+        );
+      }
+
+      function renderActiveTable() {
+        document.getElementById('active-table-title').textContent = tableLabels[currentTable] || currentTable;
+        document.getElementById('schema-table-name').textContent = currentTable;
+
+        if (dbPayload && dbPayload.tableSchemas) {
+          const foundSchema = dbPayload.tableSchemas.find((s) => s.name === currentTable);
+          document.getElementById('schema-sql-viewer').textContent = foundSchema ? foundSchema.sql : '';
+        }
+
+        const rows = getFilteredRows();
+        const container = document.getElementById('table-container');
+
+        if (!rows.length) {
+          container.innerHTML = '<div class="empty-state">Chưa có bản ghi nào khớp trong bảng <strong>' + currentTable + '</strong>. Hãy thực hiện bài trắc nghiệm để dữ liệu được lưu tự động!</div>';
+          return;
+        }
+
+        const cols = Object.keys(rows[0]).filter((c) => c !== 'dimension_scores_json');
+        let html = '<table><thead><tr>';
+        cols.forEach((col) => {
+          html += '<th>' + escapeHtml(col) + '</th>';
+        });
+        if (currentTable === 'mbti_results' || currentTable === 'test_sessions') {
+          html += '<th>Thao tác</th>';
+        }
+        html += '</tr></thead><tbody>';
+
+        rows.forEach((row) => {
+          html += '<tr>';
+          cols.forEach((col) => {
+            let cell = escapeHtml(row[col]);
+            if (col === 'mbti_code' && row[col]) {
+              cell = '<span class="badge badge-mbti">' + escapeHtml(row[col]) + '</span>';
+            } else if (col === 'status') {
+              const cls = row[col] === 'completed' ? 'badge-completed' : 'badge-progress';
+              cell = '<span class="badge ' + cls + '">' + escapeHtml(row[col]) + '</span>';
+            }
+            html += '<td>' + cell + '</td>';
+          });
+
+          if (currentTable === 'mbti_results' || currentTable === 'test_sessions') {
+            const code = row.session_code;
+            if (code && (row.status === 'completed' || currentTable === 'mbti_results')) {
+              html += '<td><a class="btn" style="padding:4px 10px;font-size:0.78rem" href="/?session=' + encodeURIComponent(code) + '">Mở hồ sơ</a></td>';
+            } else if (code) {
+              html += '<td><a class="btn" style="padding:4px 10px;font-size:0.78rem" href="/?session=' + encodeURIComponent(code) + '">Tiếp tục phiên</a></td>';
+            } else {
+              html += '<td>—</td>';
+            }
+          }
+          html += '</tr>';
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+
+      async function fetchOverview() {
+        const res = await fetch('/api/local-tables');
+        const data = await res.json();
+        if (!data.ok) return;
+        dbPayload = data;
+        document.getElementById('db-file-path').textContent = data.dbPath;
+        if (data.excelPath) {
+          document.getElementById('excel-file-path').textContent = data.excelPath;
+        }
+        Object.entries(data.counts).forEach(([tbl, cnt]) => {
+          const el = document.getElementById('cnt-' + tbl);
+          if (el) el.textContent = cnt;
+        });
+        renderActiveTable();
+      }
+
+      document.getElementById('table-tabs').addEventListener('click', (e) => {
+        const card = e.target.closest('.stat-card');
+        if (!card) return;
+        document.querySelectorAll('.stat-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+        currentTable = card.getAttribute('data-table');
+        renderActiveTable();
+      });
+
+      document.getElementById('search-box').addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        renderActiveTable();
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', fetchOverview);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const rows = getFilteredRows();
+        const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `nttu_${currentTable}.json`;
+        a.click();
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const rows = getFilteredRows();
+        if (!rows.length) return;
+        const cols = Object.keys(rows[0]);
+        const csvLines = [
+          cols.join(','),
+          ...rows.map((r) =>
+            cols
+              .map((c) => {
+                const v = r[c] === null || r[c] === undefined ? '' : String(r[c]).replace(/"/g, '""');
+                return `"${v}"`;
+              })
+              .join(',')
+          )
+        ];
+        const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `nttu_${currentTable}.csv`;
+        a.click();
+      });
+
+      fetchOverview();
+    })();
+  </script>
+</body>
+</html>

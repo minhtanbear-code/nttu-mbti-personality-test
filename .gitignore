@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Local environment secrets
+.env
+.env.local
+.env.*.local
+
+# Local SQLite database & auto-synced local Excel files
+database/*.sqlite
+database/*.sqlite-shm
+database/*.sqlite-wal
+database/*.xlsx
+
+# Vercel local cache
+.vercel/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
