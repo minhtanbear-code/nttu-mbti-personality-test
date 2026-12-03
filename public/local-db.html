@@ -347,6 +347,10 @@
 
   <script>
     (function () {
+      const API_BASE =
+        window.location.hostname.endsWith('.web.app') || window.location.hostname.endsWith('.firebaseapp.com')
+          ? 'https://nttu-mbti.vercel.app'
+          : '';
       let dbPayload = null;
       let currentTable = 'mbti_results';
       let searchTerm = '';
@@ -435,7 +439,7 @@
       }
 
       async function fetchOverview() {
-        const res = await fetch('/api/local-tables');
+        const res = await fetch(`${API_BASE}/api/local-tables`);
         const data = await res.json();
         if (!data.ok) return;
         dbPayload = data;
@@ -495,6 +499,10 @@
         a.href = URL.createObjectURL(blob);
         a.download = `nttu_${currentTable}.csv`;
         a.click();
+      });
+
+      document.querySelectorAll('a[href="/api/export-excel"]').forEach((el) => {
+        el.href = `${API_BASE}/api/export-excel`;
       });
 
       fetchOverview();

@@ -4,6 +4,11 @@
 
   const STORAGE_KEY = 'nttu_mbti_session_v1';
   const ADMIN_SESSION_KEY = 'nttu_admin_code';
+  const API_BASE =
+    window.location.hostname.endsWith('.web.app') || window.location.hostname.endsWith('.firebaseapp.com')
+      ? 'https://nttu-mbti.vercel.app'
+      : '';
+  const apiUrl = (path) => `${API_BASE}${path}`;
 
   const state = {
     questions: [],
@@ -343,7 +348,7 @@
               likertValue: Number(val)
             }))
       };
-      const res = await fetch(`/api/sessions/${encodeURIComponent(state.sessionCode)}/progress`, {
+      const res = await fetch(apiUrl(`/api/sessions/${encodeURIComponent(state.sessionCode)}/progress`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -408,7 +413,7 @@
   async function startNewQuizSession() {
     dom.btnStartQuiz.disabled = true;
     try {
-      const res = await fetch('/api/sessions', { method: 'POST' });
+      const res = await fetch(apiUrl('/api/sessions'), { method: 'POST' });
       const data = await res.json();
       if (!res.ok || !data.ok) {
         throw new Error(data.error || 'Không thể khởi tạo phiên làm bài.');
@@ -545,7 +550,7 @@
 
     try {
       if (!state.sessionCode) {
-        const sRes = await fetch('/api/sessions', { method: 'POST' });
+        const sRes = await fetch(apiUrl('/api/sessions'), { method: 'POST' });
         const sData = await sRes.json();
         state.sessionCode = sData.session.sessionCode;
       }
@@ -562,7 +567,7 @@
         guardianConsent: dom.inputGuardianConsent.checked
       };
 
-      const res = await fetch(`/api/sessions/${encodeURIComponent(state.sessionCode)}/complete`, {
+      const res = await fetch(apiUrl(`/api/sessions/${encodeURIComponent(state.sessionCode)}/complete`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -832,7 +837,7 @@
   // ==================== KHÔI PHỤC PHIÊN KHI TẢI LẠI TRANG ====================
   async function restoreSessionFromCode(sessionCode, preferredScreen, localSaved) {
     try {
-      const res = await fetch(`/api/sessions/${encodeURIComponent(sessionCode)}`);
+      const res = await fetch(apiUrl(`/api/sessions/${encodeURIComponent(sessionCode)}`));
       if (!res.ok) return false;
       const data = await res.json();
       if (!data.ok) return false;
@@ -894,7 +899,7 @@
       el.classList.toggle('hidden', !isUnlocked);
     });
     document.querySelectorAll('.btn-admin-export-excel').forEach((link) => {
-      link.href = isUnlocked ? `/api/export-excel?code=${encodeURIComponent(adminCode)}` : '#';
+      link.href = isUnlocked ? `${API_BASE}/api/export-excel?code=${encodeURIComponent(adminCode)}` : '#';
     });
   }
 
@@ -902,7 +907,7 @@
     const code = (rawCode || '').trim();
     if (!code) return false;
     try {
-      const res = await fetch('/api/admin/verify', {
+      const res = await fetch(apiUrl('/api/admin/verify'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code })
@@ -1263,7 +1268,7 @@
     }
 
     try {
-      const res = await fetch('/api/bootstrap');
+      const res = await fetch(apiUrl('/api/bootstrap'));
       const data = await res.json();
       if (res.ok && data.ok) {
         state.questions = data.questions || [];

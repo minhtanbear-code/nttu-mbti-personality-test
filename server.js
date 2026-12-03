@@ -396,8 +396,30 @@ function serveStaticFile(req, res, parsedUrl) {
   });
 }
 
+function applyCorsHeaders(req, res) {
+  const origin = req.headers.origin || '';
+  const isAllowed =
+    !origin ||
+    origin.endsWith('.web.app') ||
+    origin.endsWith('.firebaseapp.com') ||
+    origin.endsWith('.vercel.app') ||
+    origin.startsWith('http://localhost');
+  if (isAllowed && origin) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+}
+
 async function requestHandler(req, res) {
   try {
+    applyCorsHeaders(req, res);
+    if (req.method.toUpperCase() === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const rewrittenSubpath = parsedUrl.searchParams.get('__api_path');
     if (rewrittenSubpath !== null) {
