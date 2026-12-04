@@ -2,12 +2,60 @@
 // Kết hợp 6 nhóm tố chất nghề nghiệp (Bảng A–F) và 4 cặp xu hướng MBTI để tính Match Score (0–100 điểm)
 
 const RIASEC_META = [
-  { code: 'R', table: 'Bảng A', name: 'Kỹ thuật – Thực tế (Realistic)', short: 'Thực tế (R)', maxScore: 36, color: '#0E5A8A' },
-  { code: 'I', table: 'Bảng B', name: 'Nghiên cứu – Phân tích (Investigative)', short: 'Nghiên cứu (I)', maxScore: 36, color: '#00529C' },
-  { code: 'A', table: 'Bảng C', name: 'Nghệ thuật – Sáng tạo (Artistic)', short: 'Sáng tạo (A)', maxScore: 36, color: '#ED1C24' },
-  { code: 'S', table: 'Bảng D', name: 'Xã hội – Con người (Social)', short: 'Xã hội (S)', maxScore: 36, color: '#0D6E6E' },
-  { code: 'E', table: 'Bảng E', name: 'Quản lý – Kinh doanh (Enterprising)', short: 'Quản lý (E)', maxScore: 36, color: '#D97706' },
-  { code: 'C', table: 'Bảng F', name: 'Nghiệp vụ – Quy trình (Conventional)', short: 'Nghiệp vụ (C)', maxScore: 36, color: '#475569' }
+  {
+    code: 'R',
+    table: 'Bảng A',
+    name: 'Kiểu người R (Realistic – Người thực tế)',
+    short: 'Thực tế (R)',
+    traitSummary: 'Có khả năng về kỹ thuật, công nghệ, hệ thống; ưa thích làm việc với đồ vật, máy móc, động thực vật; thích các công việc ngoài trời.',
+    maxScore: 36,
+    color: '#0E5A8A'
+  },
+  {
+    code: 'I',
+    table: 'Bảng B',
+    name: 'Kiểu người I (Investigative – Người nghiên cứu)',
+    short: 'Nghiên cứu (I)',
+    traitSummary: 'Có khả năng về quan sát, khám phá, phân tích đánh giá và giải quyết các vấn đề phức tạp một cách mạch lạc, chặt chẽ.',
+    maxScore: 36,
+    color: '#00529C'
+  },
+  {
+    code: 'A',
+    table: 'Bảng C',
+    name: 'Kiểu người A (Artistic – Nghệ sỹ)',
+    short: 'Sáng tạo (A)',
+    traitSummary: 'Có khả năng về nghệ thuật, trực giác và trí tưởng tượng cao; thích làm việc trong môi trường ngẫu hứng, tự do, không khuôn mẫu.',
+    maxScore: 36,
+    color: '#ED1C24'
+  },
+  {
+    code: 'S',
+    table: 'Bảng D',
+    name: 'Kiểu người S (Social – Xã hội)',
+    short: 'Xã hội (S)',
+    traitSummary: 'Có khả năng về ngôn ngữ, giảng giải; thích cung cấp thông tin, chăm sóc, giúp đỡ, lắng nghe, hòa giải hoặc huấn luyện người khác.',
+    maxScore: 36,
+    color: '#0D6E6E'
+  },
+  {
+    code: 'E',
+    table: 'Bảng E',
+    name: 'Kiểu người E (Enterprise – Thiên phú lãnh đạo)',
+    short: 'Lãnh đạo (E)',
+    traitSummary: 'Có khả năng về kinh doanh, mạnh bạo, dám nghĩ dám làm; có thể gây ảnh hưởng, thuyết phục người khác và có khả năng quản lý.',
+    maxScore: 36,
+    color: '#D97706'
+  },
+  {
+    code: 'C',
+    table: 'Bảng F',
+    name: 'Kiểu người C (Conventional – Mẫu người công chức)',
+    short: 'Công chức (C)',
+    traitSummary: 'Có khả năng về số học, thích công việc chi tiết, cẩn thận; thích làm việc với số liệu, theo chỉ dẫn, quy trình hoặc công việc văn phòng.',
+    maxScore: 36,
+    color: '#475569'
+  }
 ];
 
 // Vector chuẩn O*NET / Holland RIASEC & trọng số MBTI cho 8 ngành đào tạo tại NTTU
@@ -128,6 +176,7 @@ function evaluateCareerMatch(percentages, breakdown = {}) {
       table: m.table,
       name: m.name,
       short: m.short,
+      traitSummary: m.traitSummary,
       color: m.color,
       score: rawScore,
       maxScore: m.maxScore,
@@ -136,15 +185,24 @@ function evaluateCareerMatch(percentages, breakdown = {}) {
     };
   });
 
+  // Gắn thứ hạng (#1 -> #6) và đánh dấu bảng có điểm số cao nhất (John Holland chỉ dùng 1 chữ cái cao nhất)
+  const sortedRiasec = [...riasecProfile].sort((a, b) => b.score - a.score);
+  const rankByCode = new Map(sortedRiasec.map((item, idx) => [item.code, idx + 1]));
+  const winningGroup = sortedRiasec[0];
+
+  riasecProfile.forEach((item) => {
+    item.rank = rankByCode.get(item.code) || 6;
+    item.isWinner = item.code === winningGroup.code;
+  });
+
   const userRiasecVec = {};
   for (const item of riasecProfile) {
     // Tránh vector toàn 0
     userRiasecVec[item.code] = Math.max(0.08, item.ratio);
   }
 
-  // Top 3 mã Holland nổi trội nhất của thí sinh (VD: E-S-A)
-  const sortedRiasec = [...riasecProfile].sort((a, b) => b.score - a.score);
-  const hollandTopCode = sortedRiasec.slice(0, 3).map((x) => x.code).join('');
+  // Mã chữ cái duy nhất từ bảng có điểm số cao nhất (VD: R, I, A, S, E hoặc C)
+  const hollandTopCode = winningGroup.code;
   const topTraitLabels = sortedRiasec.slice(0, 2).map((x) => x.short);
 
   const mbtiVec = {
@@ -172,9 +230,9 @@ function evaluateCareerMatch(percentages, breakdown = {}) {
         Math.min(1, userRiasecVec[bm.coreTraits[1]] / bm.riasec[bm.coreTraits[1]])) /
       2;
 
-    // Tổng hợp điểm chuẩn hóa về thang 52..98 để phân biệt rõ thứ hạng
-    const rawComposite = riasecSim * 0.55 + mbtiSim * 0.25 + coreAvg * 0.20;
-    const matchScore = Math.max(45, Math.min(98, Math.round(rawComposite * 100)));
+    // Thuần 100% John Holland (O*NET): 70% Tương đồng 6 nhóm RIASEC + 30% Mức đạt chuẩn 2 tố chất lõi
+    const rawComposite = riasecSim * 0.70 + coreAvg * 0.30;
+    const matchScore = Math.max(40, Math.min(98, Math.round(rawComposite * 100)));
     const fit = getFitLevel(matchScore);
 
     return {
@@ -182,6 +240,7 @@ function evaluateCareerMatch(percentages, breakdown = {}) {
       hollandCode: bm.hollandCode,
       matchScore,
       riasecMatchPct: Math.round(riasecSim * 100),
+      coreScorePct: Math.round(coreAvg * 100),
       mbtiMatchPct: Math.round(mbtiSim * 100),
       fitLabel: fit.label,
       fitTier: fit.tier,
@@ -198,6 +257,13 @@ function evaluateCareerMatch(percentages, breakdown = {}) {
 
   return {
     hollandTopCode,
+    winningTable: {
+      code: winningGroup.code,
+      table: winningGroup.table,
+      name: winningGroup.name,
+      score: winningGroup.score,
+      maxScore: winningGroup.maxScore
+    },
     topTraitLabels,
     riasecProfile,
     careerRanking

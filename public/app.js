@@ -107,7 +107,8 @@
     resultCareerFields: document.getElementById('result-career-fields'),
     resultNttuMajors: document.getElementById('result-nttu-majors'),
     resultHollandCode: document.getElementById('result-holland-code'),
-    resultRiasecChart: document.getElementById('result-riasec-chart'),
+    winningTableBanner: document.getElementById('winning-table-banner'),
+    resultRiasecTableWrap: document.getElementById('result-riasec-table-wrap'),
     resultCareerRanking: document.getElementById('result-career-ranking'),
 
     btnDownloadPdf: document.getElementById('btn-download-pdf'),
@@ -763,29 +764,76 @@
       dom.resultNttuMajors.appendChild(chip);
     });
 
-    // Hồ sơ 6 nhóm tố chất nghề nghiệp Holland (RIASEC) & Bảng xếp hạng 8 ngành kèm điểm số
+    // Bảng tổng số 6 bảng (Bảng A -> Bảng F) thể hiện tính cách từng chữ RIASEC & Bảng xếp hạng 8 ngành
     const careerAnalysis = result.careerAnalysis;
-    if (careerAnalysis && dom.resultRiasecChart && dom.resultCareerRanking) {
+    if (careerAnalysis && dom.resultRiasecTableWrap && dom.resultCareerRanking) {
       if (dom.resultHollandCode) {
-        dom.resultHollandCode.textContent = `Mã Holland nổi trội: ${careerAnalysis.hollandTopCode}`;
+        const winLetter = (careerAnalysis.winningTable && careerAnalysis.winningTable.code) || hollandCode;
+        const winTbl = (careerAnalysis.winningTable && careerAnalysis.winningTable.table) || profile.table || '';
+        dom.resultHollandCode.textContent = `Kiểu người nổi trội: ${winLetter}${winTbl ? ` (${winTbl})` : ''}`;
       }
 
-      dom.resultRiasecChart.innerHTML = '';
-      (careerAnalysis.riasecProfile || []).forEach((item) => {
-        const card = document.createElement('div');
-        card.className = 'riasec-item';
-        card.innerHTML = `
-          <div class="riasec-item-top">
-            <span class="riasec-code-dot" style="background:${item.color}">${item.code}</span>
-            <span class="riasec-name">${item.short}</span>
-            <strong class="riasec-score">${item.score}/${item.maxScore} đ</strong>
-          </div>
-          <div class="riasec-track">
-            <div class="riasec-fill" style="width:${item.percent}%;background:${item.color}"></div>
-          </div>
+      if (dom.winningTableBanner && careerAnalysis.winningTable) {
+        const w = careerAnalysis.winningTable;
+        dom.winningTableBanner.innerHTML = `
+          <span class="winning-label">Bảng đạt điểm cao nhất:</span>
+          <strong>${w.table} – ${w.name}</strong>
+          <span class="winning-score-pill">${w.score}/${w.maxScore} điểm</span>
         `;
-        dom.resultRiasecChart.appendChild(card);
-      });
+        dom.winningTableBanner.classList.remove('hidden');
+      }
+
+      const rowsHtml = (careerAnalysis.riasecProfile || [])
+        .map((item) => {
+          const winnerClass = item.isWinner ? 'is-winner-row' : '';
+          const rankBadge = item.isWinner
+            ? `<span class="riasec-rank-pill is-top">#1 Cao nhất</span>`
+            : `<span class="riasec-rank-pill">#${item.rank}</span>`;
+          return `
+            <tr class="${winnerClass}">
+              <td data-label="Bảng">
+                <strong>${item.table}</strong>
+              </td>
+              <td data-label="Chữ cái RIASEC">
+                <div class="riasec-cell-letter">
+                  <span class="riasec-code-dot" style="background:${item.color}">${item.code}</span>
+                  <span>${item.name}</span>
+                </div>
+              </td>
+              <td data-label="Tổng điểm">
+                <div class="riasec-cell-score">
+                  <div class="riasec-score-line">
+                    <strong>${item.score}/${item.maxScore} điểm</strong>
+                    ${rankBadge}
+                  </div>
+                  <div class="riasec-track">
+                    <div class="riasec-fill" style="width:${item.percent}%;background:${item.color}"></div>
+                  </div>
+                </div>
+              </td>
+              <td data-label="Tính cách thể hiện" class="riasec-cell-trait">
+                ${item.traitSummary || ''}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      dom.resultRiasecTableWrap.innerHTML = `
+        <table class="riasec-summary-table">
+          <thead>
+            <tr>
+              <th>Bảng</th>
+              <th>Chữ cái RIASEC</th>
+              <th>Tổng điểm</th>
+              <th>Tính cách thể hiện của từng chữ RIASEC</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      `;
 
       dom.resultCareerRanking.innerHTML = '';
       (careerAnalysis.careerRanking || []).forEach((m) => {
@@ -810,7 +858,7 @@
             <div class="score-bar-track">
               <div class="score-bar-fill tier-${m.fitTier}" style="width:${m.matchScore}%"></div>
             </div>
-            <span class="score-submeta">Holland: ${m.riasecMatchPct}% • MBTI: ${m.mbtiMatchPct}%</span>
+            <span class="score-submeta">Tương đồng Holland: ${m.riasecMatchPct}% • Tố chất lõi: ${m.coreScorePct ?? m.mbtiMatchPct}%</span>
           </div>
         `;
         dom.resultCareerRanking.appendChild(row);
